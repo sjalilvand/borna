@@ -1,0 +1,10 @@
+# بانک داده محلی برنا — کامیت نمی‌شود
+data/*.json
+data/*.rev
+data/*.tmp
+data/backups/
+
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
