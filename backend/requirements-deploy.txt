@@ -1,0 +1,7 @@
+# وابستگی‌های استقرار روی ویندوز (بدون داکر) — دیتابیس پیش‌فرض SQLite است
+# و درایور Postgres (psycopg2) لازم نیست.
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+sqlalchemy==2.0.36
+pydantic==2.10.3
+python-multipart==0.0.18

@@ -571,3 +571,17 @@ def madar_offline():
         "ok": False,
         "error": "رابط مدل در این نسخه فعال نیست؛ از انتقال دستی به چت استفاده کنید.",
     })
+
+
+# --- پوسته راهبر React (اختیاری) ---
+# در استقرار بدون داکر، خروجی build پوسته (frontend/dist) از همین سرور روی /shell
+# سرو می‌شود تا همه‌چیز روی یک پورت در دسترس باشد. این مونت در انتهای فایل تعریف
+# شده تا مسیرهای API و صفحات برنا همیشه اولویت داشته باشند.
+FRONTEND_DIST = os.getenv(
+    "FRONTEND_DIST",
+    os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist")),
+)
+if os.path.isdir(FRONTEND_DIST):
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/shell", StaticFiles(directory=FRONTEND_DIST, html=True), name="shell")

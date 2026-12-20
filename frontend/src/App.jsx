@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 
-const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+// آدرس API: اگر هنگام build مقدار "" داده شود، پوسته same-origin سرو می‌شود
+// (استقرار بدون داکر روی یک پورت از طریق FastAPI)؛ در dev بدون متغیر، پیش‌فرض 8000
+const RAW_API = import.meta.env.VITE_API_URL;
+const API = RAW_API === "" ? "" : (RAW_API || "http://127.0.0.1:8000");
 
 const APPS = [
   { id: "shell", label: "پوسته کامل Borna 13 (HUD)", path: "/" },

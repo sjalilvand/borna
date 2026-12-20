@@ -44,7 +44,7 @@
 
 به این ترتیب هر دو حالت، با یک کد کلاینت و یک قرارداد API، کار می‌کنند.
 
-## اجرا با Docker (پیشنهادی)
+## اجرا با Docker
 
 ```bash
 docker compose up --build
@@ -54,6 +54,38 @@ docker compose up --build
 - بک‌اند و مستندات Swagger: http://localhost:8000/docs
 - پوسته کامل برنا: http://localhost:8000/
 - PostgreSQL روی 5432 و Redis روی 6379 (سرویس‌های پشتیبان)
+
+## استقرار روی Windows Server بدون داکر (PowerShell)
+
+برای سرورهای ویندوزی بدون Docker، اسکریپت `deploy-borna.ps1` همه‌چیز را خودکار انجام می‌دهد
+(نصب پایتون، دانلود کد، ساخت محیط مجازی، باز کردن پورت در فایروال، اجرای خودکار پس از هر بار
+روشن شدن سرور). روی سرور، PowerShell را با **Run as Administrator** باز کنید و:
+
+```powershell
+Set-ExecutionPolicy Bypass -Scope Process -Force
+Invoke-WebRequest "https://raw.githubusercontent.com/sjalilvand/borna/main/deploy-borna.ps1" -OutFile "$env:TEMP\deploy-borna.ps1"
+& "$env:TEMP\deploy-borna.ps1" -Port 8225
+```
+
+- پوسته کامل برنا: `http://<IP-سرور>:8225/`
+- پوسته راهبر React: `http://<IP-سرور>:8225/shell/`
+- مستندات API: `http://<IP-سرور>:8225/docs`
+
+این حالت فقط به **پایتون** نیاز دارد (در صورت نبود، خودکار نصب می‌شود)؛ دیتابیس پیش‌فرض
+SQLite است و Postgres/Redis/Node لازم نیست. جزئیات:
+
+| موضوع | مقدار |
+| --- | --- |
+| پوشه نصب | `C:\Borna` (قابل تغییر با `-InstallDir`) |
+| سرویس | Scheduled Task با نام `BornaServer` (SYSTEM، اجرای خودکار هنگام بوت) |
+| اجراکننده | `deploy\run.ps1` — در صورت توقف، تا ۵ ثانیه بعد دوباره اجرا می‌کند |
+| گزارش | `C:\Borna\logs\borna.log` (چرخش خودکار در ۵۰MB) |
+| به‌روزرسانی | اجرای دوباره همان دستور — داده‌ها (`backend\borna.db`، `storage`، `logs`) حفظ می‌شوند |
+| حذف کامل | `.\deploy-borna.ps1 -Uninstall` |
+| تنظیم پورت دیگر | `-Port 8000` (پورت در `deploy\port.txt` ذخیره می‌شود) |
+
+> نکته امنیتی: این سرویس روی HTTP و بدون احراز هویت است؛ در فایروال، دسترسی به پورت را
+> ترجیحاً به IPهای سازمان محدود کنید و در صورت نیاز به دسترسی عمومی، از TLS معکوس (Reverse Proxy) استفاده کنید.
 
 ## اجرای محلی بدون Docker
 
@@ -129,17 +161,22 @@ npm run dev        # http://localhost:5173
 borna/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py            FastAPI: صفحات + /disk/* + /api/v1/*
+│   │   ├── main.py            FastAPI: صفحات + /disk/* + /api/v1/* + مونت /shell
 │   │   ├── bank.py            بانک داده مجازی (پورت BornaAPI + guard12 + تقویم)
 │   │   ├── models.py          مدل‌های SQLAlchemy
 │   │   ├── database.py        اتصال DB (Postgres/SQLite با تشخیص خودکار)
 │   │   └── embedded/          صفحات کامل برنا (پوسته، مدیر، سوئیت، کارپوشه‌ها)
-│   ├── requirements.txt
+│   ├── requirements.txt       وابستگی کامل (شامل درایور Postgres برای داکر)
+│   ├── requirements-deploy.txt وابستگی استقرار ویندوز (بدون Postgres، با SQLite)
 │   └── Dockerfile
 ├── frontend/
 │   ├── src/App.jsx            پوسته راهبر React (زبانه‌ها)
+│   ├── dist/                  خروجی build (کامیت‌شده؛ برای استقرار بدون Node)
 │   ├── vite.config.js
 │   └── Dockerfile
+├── deploy/
+│   └── run.ps1                اجراکننده پایدار بک‌اند در ویندوز (بوت/بازراه‌اندازی خودکار)
+├── deploy-borna.ps1           استقرار خودکار روی Windows Server بدون داکر
 ├── docker-compose.yml         postgres + redis + backend + frontend
 ├── start.sh / start.bat       اجرای محلی بک‌اند
 └── README.md

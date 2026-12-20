@@ -8,7 +8,7 @@ backend/storage/
 
 # نود
 node_modules/
-frontend/dist/
+# خروجی build پوسته کامیت می‌شود تا استقرار بدون داکر و بدون Node ممکن باشد
 
 # محیط
 .env
