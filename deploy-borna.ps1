@@ -61,12 +61,16 @@ if ($Uninstall) {
 Info 'بررسی پایتون...'
 $PyExe = $null
 $cands = @(
-    (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'),
-    (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python311\python.exe'),
     'C:\Program Files\Python312\python.exe',
     'C:\Program Files\Python311\python.exe',
     'C:\Program Files\Python310\python.exe'
 )
+if ($env:LOCALAPPDATA) {
+    $cands = @(
+        (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python311\python.exe')
+    ) + $cands
+}
 foreach ($c in $cands) {
     if (Test-Path $c) { $PyExe = $c; break }
 }
