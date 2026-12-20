@@ -1,10 +1,16 @@
-# بانک داده محلی برنا — کامیت نمی‌شود
-data/*.json
-data/*.rev
-data/*.tmp
-data/backups/
-
+# پایتون
 __pycache__/
 *.pyc
+.venv/
+venv/
+backend/borna.db
+backend/storage/
+
+# نود
+node_modules/
+frontend/dist/
+
+# محیط
+.env
 .DS_Store
 Thumbs.db

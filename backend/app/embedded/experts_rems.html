@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head><script>window.__bornaHub=function(){var w=window;while(!w.BornaAPI&&w.parent!==w)w=w.parent;return w};(function(){var t=window.__bornaHub();if(t&&t.BornaAPI&&t!==window)return;var H={};H.BornaAPI=function(path,method,body){try{var x=new XMLHttpRequest();x.open(method||'GET',path,false);x.setRequestHeader('Content-Type','application/json');x.send(body==null?null:(typeof body==='string'?body:JSON.stringify(body)));var ct=x.getResponseHeader('Content-Type')||'';var txt=x.responseText;if(x.status===200&&ct.indexOf('json')<0){return {status:x.status,blob:new Blob([txt],{type:ct||'application/octet-stream'})}}try{return {status:x.status,json:JSON.parse(txt)}}catch(e){return {status:x.status||400,json:{error:'پاسخ نامعتبر بانک'}}}}catch(e){return {status:0,json:{error:'ارتباط با بانک برقرار نشد'}}}};H.BornaFile={save:function(){try{var x=new XMLHttpRequest();x.open('GET','/disk/export',false);x.send();var b=new Blob([x.responseText],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Borna_Data_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}catch(e){alert('خروجی بانک ناموفق بود: '+e.message)}},download:function(){this.save()},status:function(){}};H.bornaConnect=function(key,role){var q=key?('?source='+encodeURIComponent(key)):'';if(Number.isInteger(role))q+=(q?'&':'?')+'role='+role;window.open('/integration.html'+q,'_blank')};H.bornaNavigate=function(key){if(!key)return false;H.bornaConnect(key);return true};H.bornaDataChanged=function(){};H.bornaSelectSource=function(){};H.bornaRefresh=function(){};H.bornaReloadShared=function(){};H.BornaMount=function(f,url){f.removeAttribute('srcdoc');f.src=url};window.__bornaHub=function(){return H}})();</script><script>(()=>{const original=window.fetch.bind(window);window.fetch=(input,opt={})=>{let path=typeof input==='string'?input:input.url; if(new URL(document.baseURI).origin==='http://127.0.0.1:8765'&&typeof path==='string'&&path.startsWith('/madar-api/'))return original(input,opt);if(typeof path==='string'&&/^\/(disk|madar-api)\//.test(path)){let w=(function(){var p=window;while(!p.BornaAPI&&p.parent!==p)p=p.parent;return p})();if(w.BornaAPI){let r=w.BornaAPI(path,opt.method||'GET',opt.body);return Promise.resolve(new Response(r.blob||JSON.stringify(r.json),{status:r.status,headers:{'Content-Type':r.blob?r.blob.type:'application/json'}}));}return original(input,opt);}return original(input,opt);};})();
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پیش‌نمایش و فرم تأیید تغییرات سامانه مدیریت تعالی سازمانی (REMS) — شرکت راه زندگی (رُز سفید)</title>
+  
+  <style>
+    :root {
+      --primary: #7f1d3a;
+      --primary-dark: #581227;
+      --primary-soft: #fdf2f5;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #059669;
+      --ok-bg: #dcfce7;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --info: #0284c7;
+      --info-bg: #e0f2fe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    /* نوار تأییدیه کارفرما در بالاترین بخش */
+    .approval-banner {
+      background: linear-gradient(90deg, #0f172a 0%, #1e293b 55%, #334155 100%);
+      color: #fff;
+      padding: 12px 24px;
+      border-bottom: 3px solid #f59e0b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .approval-banner-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge-preview {
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+    .approval-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-approve-all {
+      background: #10b981;
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-approve-all:hover { background: #059669; }
+    .btn-summary {
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-print {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* هدر اصلی سامانه REMS */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .topbar-sub {
+      font-size: 11.5px;
+      opacity: 0.88;
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .role-select {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .role-select option { color: #1e293b; background: #fff; }
+
+    .container {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 20px 50px;
+    }
+
+    /* منوهای ۹گانه جدید (بند ۱۳) */
+    .nav-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tabs {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      background: #fff;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .tab-btn {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12.2px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(127, 29, 58, 0.25);
+    }
+    .tab-badge {
+      background: rgba(0,0,0,0.08);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+    }
+    .tab-btn.active .tab-badge { background: rgba(255,255,255,0.22); color: #fff; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* کارت‌های تاییدیه هر بند در داخل بخش‌ها */
+    .change-req-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1px solid #f59e0b;
+      border-right: 5px solid #d97706;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .change-req-box.approved {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #10b981;
+      border-right-color: #059669;
+    }
+    .change-req-info h3 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      color: #92400e;
+    }
+    .change-req-box.approved .change-req-info h3 { color: #065f46; }
+    .change-req-info p {
+      margin: 0;
+      font-size: 12.2px;
+      color: #451a03;
+    }
+    .change-req-box.approved .change-req-info p { color: #064e3b; }
+    .approve-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .approve-toggle input { width: 17px; height: 17px; accent-color: #059669; cursor: pointer; }
+
+    /* کارت‌ها و شبکه‌ها */
+    .card {
+      background: var(--card);
+      border-radius: 13px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 15.5px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+    }
+    .stat-card .label { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+    .stat-card .val { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .stat-card .sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* جداول */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      background: #f8fafc;
+      color: #334155;
+      text-align: right;
+      padding: 10px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:hover { background: #fdf8fa; }
+
+    /* نشانگرهای وضعیت */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.2px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-zero { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .b-uploaded { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .b-approved { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .b-prog { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .b-due { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+    .b-late { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-outline:hover { background: var(--primary-soft); }
+    .btn-teal { background: #0f766e; color: #fff; }
+
+    /* نمودار سازمانی گرافیکی (بند ۱) */
+    .tree-viewport {
+      background: radial-gradient(#cbd5e1 1px, transparent 1px), #f8fafc;
+      background-size: 18px 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 16px;
+      overflow-x: auto;
+    }
+    .org-tree ul {
+      padding-top: 22px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      margin: 0;
+      padding-right: 0;
+      list-style: none;
+    }
+    .org-tree > ul { padding-top: 0; }
+    .org-tree li {
+      text-align: center;
+      list-style-type: none;
+      position: relative;
+      padding: 22px 8px 0 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .org-tree > ul > li { padding-top: 0; }
+    .org-tree li::before, .org-tree li::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 22px;
+      border-top: 2px solid #94a3b8;
+    }
+    .org-tree li::before { right: 0; border-left: 1px solid #94a3b8; }
+    .org-tree li::after { left: 0; border-right: 1px solid #94a3b8; }
+    .org-tree li:only-child::after, .org-tree li:only-child::before { display: none; }
+    .org-tree li:only-child { padding-top: 22px; }
+    .org-tree > ul > li:only-child { padding-top: 0; }
+    .org-tree ul > li:only-child::before {
+      display: block;
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 50%;
+      width: 0;
+      height: 22px;
+      border-top: none;
+      border-left: 2px solid #94a3b8;
+    }
+    .org-tree > ul > li:only-child::before { display: none; }
+    .org-tree li:first-child::before { border: 0 none; }
+    .org-tree li:first-child::after { border-top-right-radius: 10px; border-right: 2px solid #94a3b8; }
+    .org-tree li:last-child::after { border: 0 none; }
+    .org-tree li:last-child::before { border-top-left-radius: 10px; border-left: 2px solid #94a3b8; }
+    .org-tree ul ul::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 50%;
+      border-left: 2px solid #94a3b8;
+      width: 0;
+      height: 22px;
+    }
+
+    .node-card {
+      width: 175px;
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 8px;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .node-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .node-card.root { background: linear-gradient(135deg, #7f1d3a, #581227); color: #fff; border-color: #581227; width: 250px; }
+    .node-card.ceo { background: #fdf2f5; border-color: var(--primary); width: 215px; }
+    .node-card.internal { background: #eff6ff; border-color: #2563eb; border-width: 2px; width: 215px; }
+    .node-card.mgr { border-top: 4px solid var(--primary); }
+    .node-card.tech-resp { border: 2px solid #0d9488; background: #f0fdfa; width: 195px; }
+    .node-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: var(--primary);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 5px;
+      border: 1px solid #cbd5e1;
+      font-size: 12px;
+    }
+    .node-title { font-weight: 700; font-size: 11.8px; margin-bottom: 2px; }
+    .node-person { font-size: 10.8px; color: var(--muted); }
+    .node-card.root .node-person { color: #fce7f3; }
+    .highlight-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+    }
+
+    /* ساختار درختی الگوی تعالی (بند ۹) */
+    .efqm-criterion {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .efqm-crit-header {
+      background: #f8fafc;
+      padding: 12px 16px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .efqm-sub-list { padding: 12px 16px; display: grid; gap: 10px; }
+    .efqm-clause-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .efqm-clause-item:hover { border-color: var(--primary); background: #fdf8fa; }
+    /* تأکید بند ۹: تکمیل شدن باعث خط خوردن متن نمی‌شود */
+    .efqm-clause-title {
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none !important;
+    }
+
+    /* گانت‌چارت بصری (بند ۶) */
+    .gantt-table th, .gantt-table td { text-align: center; padding: 7px 5px; font-size: 11.5px; }
+    .gantt-table td:first-child { text-align: right; font-weight: 600; min-width: 210px; }
+    .gantt-bar {
+      height: 16px;
+      border-radius: 6px;
+      background: #cbd5e1;
+      position: relative;
+      overflow: hidden;
+    }
+    .gantt-fill { height: 100%; background: var(--primary); }
+    .gantt-fill.done { background: #10b981; }
+
+    /* فرم خودارزیابی (بند ۵) */
+    .proforma-box {
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px;
+      background: #fafafa;
+    }
+    .proforma-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .field-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    .field-group input, .field-group textarea, .field-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      background: #fff;
+    }
+
+    /* مودال جزئیات بند یا شناسنامه */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    @media print {
+      .approval-controls, .tabs, .btn, .approve-toggle { display: none !important; }
+      .tab-panel { display: block !important; page-break-after: always; }
+    }
+  .borna-rems-oper{margin:0 0 15px}.borna-rems-oper .localtabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:white;border:1px solid #e8dee3;border-radius:13px;margin:0 0 10px}.localtabs button{padding:9px 15px;border:1px solid #e8dee3;border-radius:9px;background:#fff;color:#7f1d3a;font-family:inherit;font-weight:bold;cursor:pointer}.localtabs button.current{background:#7f1d3a;color:#fff}.borna-rems-oper iframe{border:0;width:100%;height:76vh;min-height:540px;background:#f1f5f9;border-radius:12px}.remsreference{padding:13px;border:1px dashed #d6b7c3;border-radius:12px;margin-top:12px;background:#fff}.remsreference>summary{cursor:pointer;color:#7f1d3a;font-weight:bold}.remsreference .referenceNote{background:#fff5e3;color:#704d17;padding:10px;border-radius:9px;margin:10px 0}.approval-banner{position:relative}.remslive8{background:#fff;padding:14px;border:1px solid #e6d9df;border-radius:13px;margin-bottom:12px}.remslive8 h3{margin:0 0 8px;color:#7f1d3a}.remslive8 .r8bar{display:grid;grid-template-columns:1.4fr 1fr auto;gap:10px;align-items:center;font-size:12px;padding:7px;border-bottom:1px solid #eee}.r8bar i{display:block;height:7px;background:#9c4a66;border-radius:9px}.r8bar div{background:#f1e9ed;border-radius:9px}.remslive8 small{color:#64748b}@media print{.borna-rems-oper iframe,.localtabs,.remsreference{display:none!important}}
+</style>
+</head>
+<body><div style="padding:12px;background:#fff3d4;color:#633f00;text-align:center">پیش‌نمایش مرجع ارسالی؛ اعداد و پرونده‌های نمایشی تأیید نشده‌اند. برای ثبت عملیاتی به کارپوشه سارا برگردید.</div>
+
+  <!-- نوار اخذ تأییدیه کارفرما -->
+  <div class="approval-banner">
+    <div class="approval-banner-title">
+      <span class="badge-preview">نسخه مرجع و نمایشی (REMS v5-Preview)؛ تأییدهای این صفحه در بانک عملیاتی ثبت نمی‌شوند</span>
+      <span><strong>مرکز عملیاتی تعالی:</strong> داده‌های واقعی در هر منو؛ نمونه‌های فایل اصلی در بخش مرجع همان منو.</span>
+    </div>
+    <div class="approval-controls">
+      <span id="approvalCounter" style="background:rgba(255,255,255,0.12); padding:5px 11px; border-radius:8px; font-size:12px;">
+        تأییدشده: <strong id="approvedCount">0</strong> از ۱۳ بند
+      </span>
+      <button class="btn-approve-all" onclick="approveAllItems()">✓ تأیید یکجای همه ۱۳ بند</button>
+      <button class="btn-summary" onclick="openTab('tab-approval-sheet')">📋 جدول نهایی صورت‌جلسه تأیید کارفرما</button>
+      <button class="btn-print" onclick="window.print()">🖨️ چاپ / PDF</button>
+    </div>
+  </div>
+
+  <!-- هدر اصلی سامانه -->
+  <div class="topbar">
+    <div>
+      <h1>سامانه جامع مدیریت تعالی و ساختار سازمانی — شرکت راه زندگی (رُز سفید)</h1>
+      <div class="topbar-sub">محیط عملیاتی متصل به کارتابل و فایل داده مرکزی برنا | ساختار ۹ منوی اصلی REMS</div>
+    </div>
+    <div class="user-info">
+      <span style="font-size:12px;">نمایش نمونه از دید نقش (نه کنترل دسترسی):</span>
+      <select class="role-select" id="roleSwitcher" onchange="switchUserRole()">
+        <option value="EXCELLENCE_MGR">سید محمد خدائی — مدیر برنامه تعالی سازمانی (دسترسی جامع)</option>
+        <option value="CEO">دکتر محمدعلی علیمردانی — مدیرعامل</option>
+        <option value="INTERNAL_MGR">مدیر داخلی (بالاتر از مدیریت‌ها)</option>
+        <option value="TECH_RESP">مسئول فنی مرکز استانی (بدون عنوان مدیر)</option>
+        <option value="FINANCE_MGR">عمار شکرالهی — مدیر مالی و اداری</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- بند ۱۳: منوهای اصلی پیشنهادی -->
+    <div class="nav-label">
+      <span><strong>بند ۱۳ اصلاحات:</strong> بازطراحی و شفاف‌سازی منوهای اصلی سامانه (۹ منوی متمرکز)</span>
+      <span style="color:var(--primary); font-weight:700;">برای مشاهده هر اصلاح روی منوی مربوط کلیک کنید</span>
+    </div>
+
+    <div class="tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="tab-dashboard" onclick="openTab('tab-dashboard')">۱. داشبورد کلان</button>
+      <button class="tab-btn" data-tab="tab-workspace" onclick="openTab('tab-workspace')">۲. کارپوشه اختصاصی <span class="tab-badge">تفکیک‌شده</span></button>
+      <button class="tab-btn" data-tab="tab-projects" onclick="openTab('tab-projects')">۳. پروژه‌های بهبود <span class="tab-badge">۶ پروژه</span></button>
+      <button class="tab-btn" data-tab="tab-actions" onclick="openTab('tab-actions')">۴. اقدامات بهبود <span class="tab-badge">مهلت و تأخیر</span></button>
+      <button class="tab-btn" data-tab="tab-self-eval" onclick="openTab('tab-self-eval')">۵. خودارزیابی <span class="tab-badge">جدید</span></button>
+      <button class="tab-btn" data-tab="tab-criteria" onclick="openTab('tab-criteria')">۶. معیارها، زیرمعیارها و مستندات</button>
+      <button class="tab-btn" data-tab="tab-kpi" onclick="openTab('tab-kpi')">۷. شاخص‌های کلیدی عملکرد (KPI)</button>
+      <button class="tab-btn" data-tab="tab-org" onclick="openTab('tab-org')">۸. ساختار سازمانی و شرح وظایف</button>
+      <button class="tab-btn" data-tab="tab-reports" onclick="openTab('tab-reports')">۹. گزارش‌ها و پیگیری فعالیت‌ها</button>
+      <button class="tab-btn" data-tab="tab-approval-sheet" onclick="openTab('tab-approval-sheet')" style="background:#fef3c7; border-color:#f59e0b; color:#92400e;">✅ فرم تأیید نهایی کارفرما</button>
+    </div>
+
+    <!-- =========================================================
+         تب ۱: داشبورد کلان (بند ۲، ۱۱، ۱۲، ۱۳)
+         ========================================================= -->
+    <div id="tab-dashboard" class="tab-panel active">
+      <div class="change-req-box" id="box-item-2">
+        <div class="change-req-info">
+          <h3>بند ۲ و ۱۱ اصلاحات: وضعیت اولیه صفر٪ بدون حذف مستندات + تفکیک وضعیت «بارگذاری‌شده» از «تأییدشده»</h3>
+          <p>درصد پیشرفت تمام معیارها و زیرمعیارها در وضعیت اولیه روی <strong>۰٪</strong> تنظیم شده و سوابق/مستندات قبلی حفظ شده‌اند. پیشرفت فقط پس از بررسی و تأیید مستندات افزایش می‌یابد.</p>
+        </div>
+        <label class="approve-toggle">
+          <input type="checkbox" class="req-check" data-id="2" data-title="اصلاح وضعیت اولیه پیشرفت به صفر٪ و تفکیک بارگذاری/تأیید (بند ۲)" onchange="syncApproval(this)" />
+          تأیید اعمال بند ۲
+        </label>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="stat-card">
+          <div class="label">پیشرفت کل معیارهای تعالی (وضعیت اولیه)</div>
+          <div class="val">۰٪</div>
+          <div class="sub">مستندات قبلی حفظ شده (۱۸ فایل بارگذاری‌شده در انتظار تأیید)</div>
+        </div>
+        <div class="stat-card" style="border-top-color:#0284c7;">
+          <div class="label">وضعیت مستندات ثبت‌شده</div>
+          <div class="val" style="color:#0284c7;">۱۸ بارگذاری / ۰ تأیید</div>
+          <div class="sub">تفکیک کامل «بارگذاری‌شده» از «بررسی و تأییدشده»</div>
+        </div>
+        <div class="stat-card" style="border-top-color:#d97706;">
+          <div class="label">وظایف نزدیک به سررسید (بند ۱۲)</div>
+          <div class="val" style="color:#d97706;">۴ اقدام</div>
+          <div class="sub">هشدار خودکار ۷ روز مانده به مهلت اجرا</div>
+        </div>
+        <div class="stat-card" style="border-top-color:#dc2626;">
+          <div class="label">اقدامات دارای تأخیر / معوق (بند ۱۲)</div>
+          <div class="val" style="color:#dc2626;">۲ اقدام معوق</div>
+          <div class="sub">نیازمند ثبت علت تأخیر و مهلت جدید</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>جدول وضعیت معیارهای هفت‌گانه و مسئولیت اولیه (بند ۲ و ۱۱)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>معیار</th>
+                  <th>مسئول اصلی اولیه (بند ۱۱)</th>
+                  <th>واحدهای همکار</th>
+                  <th>مستندات موجود</th>
+                  <th>پیشرفت اولیه</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>معیار ۱:</strong> فلسفه وجودی، چشم‌انداز و استراتژی</td>
+                  <td>مدیرعامل و برنامه‌ریزی</td>
+                  <td>مدیر داخلی، مراکز</td>
+                  <td><span class="badge b-uploaded">۴ بارگذاری‌شده (منتظر تأیید)</span></td>
+                  <td><span class="badge b-zero">۰٪ (اولیه)</span></td>
+                </tr>
+                <tr>
+                  <td><strong>معیار ۲:</strong> فرهنگ سازمانی و رهبری</td>
+                  <td>مدیرعامل و برنامه‌ریزی</td>
+                  <td>مدیر داخلی، تمام مدیریت‌ها</td>
+                  <td><span class="badge b-uploaded">۳ بارگذاری‌شده (منتظر تأیید)</span></td>
+                  <td><span class="badge b-zero">۰٪ (اولیه)</span></td>
+                </tr>
+                <tr>
+                  <td><strong>معیار ۳:</strong> مشارکت ذی‌نفعان</td>
+                  <td>نظارت و آموزش</td>
+                  <td>مالی، برنامه‌ریزی، مراکز</td>
+                  <td><span class="badge b-uploaded">۳ بارگذاری‌شده (منتظر تأیید)</span></td>
+                  <td><span class="badge b-zero">۰٪ (اولیه)</span></td>
+                </tr>
+                <tr>
+                  <td><strong>معیار ۴:</strong> خلق ارزش پایدار</td>
+                  <td>نظارت و آموزش</td>
+                  <td>مراکز استانی، فناوری</td>
+                  <td><span class="badge b-uploaded">۴ بارگذاری‌شده (منتظر تأیید)</span></td>
+                  <td><span class="badge b-zero">۰٪ (اولیه)</span></td>
+                </tr>
+                <tr>
+                  <td><strong>معیار ۵:</strong> هدایت عملکرد و تحول</td>
+                  <td>نظارت و آموزش</td>
+                  <td>برنامه‌ریزی، مالی</td>
+                  <td><span class="badge b-uploaded">۲ بارگذاری‌شده (منتظر تأیید)</span></td>
+                  <td><span class="badge b-zero">۰٪ (اولیه)</span></td>
+                </tr>
+                <tr>
+                  <td><strong>معیار ۶:</strong> نتایج برداشت ذی‌نفعان</td>
+                  <td>در درجه اول مالی + واحدهای مرتبط</td>
+                  <td>نظارت، آموزش، برنامه‌ریزی</td>
+                  <td><span class="badge b-zero">نیازمند تکمیل</span></td>
+                  <td><span class="badge b-zero">۰٪ (اولیه)</span></td>
+                </tr>
+                <tr>
+                  <td><strong>معیار ۷:</strong> نتایج عملکرد استراتژیک و عملیاتی</td>
+                  <td>در درجه اول مالی + واحدهای مرتبط</td>
+                  <td>برنامه‌ریزی، نظارت، مراکز</td>
+                  <td><span class="badge b-uploaded">۲ بارگذاری‌شده (منتظر تأیید)</span></td>
+                  <td><span class="badge b-zero">۰٪ (اولیه)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>هشدارهای سررسید و تأخیر اقدامات در داشبورد (بند ۱۲)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>عنوان اقدام / وظیفه</th>
+                  <th>مسئول</th>
+                  <th>مهلت انجام</th>
+                  <th>وضعیت زمانی</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>تکمیل فرم خودارزیابی معیار ۱-الف</td>
+                  <td>مدیر برنامه‌ریزی و تعالی</td>
+                  <td>۱۴۰۵/۰۹/۱۵</td>
+                  <td><span class="badge b-late">تأخیر (۵ روز)</span></td>
+                </tr>
+                <tr>
+                  <td>تصویب نهایی منشور اخلاقی و کدهای رفتاری</td>
+                  <td>مدیرعامل / مدیر داخلی</td>
+                  <td>۱۴۰۵/۰۹/۱۸</td>
+                  <td><span class="badge b-late">تأخیر (۲ روز)</span></td>
+                </tr>
+                <tr>
+                  <td>ارسال گزارش عملکرد مالی سه‌ساله (۱۴۰۲-۱۴۰۴)</td>
+                  <td>مدیر مالی و اداری</td>
+                  <td>۱۴۰۵/۰۹/۲۵</td>
+                  <td><span class="badge b-due">نزدیک به سررسید</span></td>
+                </tr>
+                <tr>
+                  <td>مستندسازی پروتکل موارد حاد مراکز استانی</td>
+                  <td>مدیر نظارت حرفه‌ای</td>
+                  <td>۱۴۰۵/۰۹/۲۸</td>
+                  <td><span class="badge b-due">نزدیک به سررسید</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:12px; font-size:12px; color:var(--muted);">
+            * ارسال یادآوری خودکار پیش از موعد و پس از عبور از مهلت برای مسئول مربوط فعال شده است.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         تب ۲: کارپوشه اختصاصی تفکیک‌شده و دسترسی مدیر برنامه تعالی (بند ۳ و ۴)
+         ========================================================= -->
+    <div id="tab-workspace" class="tab-panel">
+      <div class="change-req-box" id="box-item-3">
+        <div class="change-req-info">
+          <h3>بند ۳ و ۴ اصلاحات: تفکیک کارپوشه اختصاصی به دو بخش مستقل + دسترسی جامع مدیر برنامه تعالی</h3>
+          <p>کارپوشه اختصاصی به دو بخش <strong>«الف) کارپوشه پروژه‌های بهبود»</strong> و <strong>«ب) کارپوشه اقدامات بهبود»</strong> تفکیک شده است. همچنین مدیر برنامه تعالی تمامی ۳۰ زیرمعیار را همراه با مسئول اصلی، واحد همکار، مهلت و پیشرفت مشاهده می‌کند.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <label class="approve-toggle">
+            <input type="checkbox" class="req-check" data-id="3" data-title="تفکیک کارپوشه اختصاصی به پروژه‌های بهبود و اقدامات بهبود (بند ۳)" onchange="syncApproval(this)" />
+            تأیید بند ۳
+          </label>
+          <label class="approve-toggle">
+            <input type="checkbox" class="req-check" data-id="4" data-title="تکمیل دسترسی جامع مدیر برنامه تعالی به تمام معیارها و زیرمعیارها (بند ۴)" onchange="syncApproval(this)" />
+            تأیید بند ۴
+          </label>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- الف) کارپوشه پروژه‌های بهبود -->
+        <div class="card" style="border-top: 4px solid #1d4ed8;">
+          <h2>الف) کارپوشه اختصاصی پروژه‌های بهبود (مبتنی بر اکسل تفصیلی)</h2>
+          <p style="font-size:12px; color:var(--muted); margin-top:-6px;">پروژه‌های دارای دامنه مشخص، ساختار شکست کار (WBS)، گانت‌چارت ماهانه، ریسک و خروجی معین:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>کد</th>
+                  <th>عنوان پروژه بهبود</th>
+                  <th>واحد مسئول / همکار</th>
+                  <th>گانت / پیشرفت</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>PRJ-01</strong></td>
+                  <td>تدوین برنامه راهبردی سه ساله دوم</td>
+                  <td>برنامه‌ریزی (همکار: مدیرعامل)</td>
+                  <td><span class="badge b-prog">۷۰٪ (ماه ۸ از ۱۲)</span></td>
+                  <td><button class="btn" onclick="openProjectModal('PRJ-01')">شناسنامه و گانت</button></td>
+                </tr>
+                <tr>
+                  <td><strong>PRJ-02</strong></td>
+                  <td>استقرار سیستم مدیریت فرآیند</td>
+                  <td>برنامه‌ریزی (همکار: واحدها)</td>
+                  <td><span class="badge b-prog">۶۰٪ (ماه ۶ از ۱۰)</span></td>
+                  <td><button class="btn" onclick="openProjectModal('PRJ-02')">شناسنامه و گانت</button></td>
+                </tr>
+                <tr>
+                  <td><strong>PRJ-03</strong></td>
+                  <td>ساماندهی و استانداردسازی منابع انسانی</td>
+                  <td>مالی و اداری</td>
+                  <td><span class="badge b-prog">۵۰٪ (ماه ۵ از ۱۰)</span></td>
+                  <td><button class="btn" onclick="openProjectModal('PRJ-03')">شناسنامه و گانت</button></td>
+                </tr>
+                <tr>
+                  <td><strong>PRJ-04</strong></td>
+                  <td>کاربرد هوش مصنوعی در خدمات مشاوره</td>
+                  <td>فناوری و هوشمندسازی</td>
+                  <td><span class="badge b-prog">۶۰٪ (ماه ۶ از ۱۰)</span></td>
+                  <td><button class="btn" onclick="openProjectModal('PRJ-04')">شناسنامه و گانت</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ب) کارپوشه اقدامات بهبود -->
+        <div class="card" style="border-top: 4px solid #0f766e;">
+          <h2>ب) کارپوشه اختصاصی اقدامات بهبود (تکمیل معیارها و مستندات)</h2>
+          <p style="font-size:12px; color:var(--muted); margin-top:-6px;">تهیه/اصلاح مستندات، تکمیل فرم‌های خودارزیابی، رفع نواقص شواهد و پیگیری تصویب:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>زیرمعیار</th>
+                  <th>شرح اقدام بهبود</th>
+                  <th>مهلت</th>
+                  <th>وضعیت</th>
+                  <th>ثبت</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>۱-الف</strong></td>
+                  <td>تکمیل فرم خودارزیابی و بارگذاری اسکن مصوبه</td>
+                  <td>۱۴۰۵/۰۹/۱۵</td>
+                  <td><span class="badge b-late">معوق</span></td>
+                  <td><button class="btn btn-outline" onclick="openTab('tab-self-eval')">تکمیل فرم</button></td>
+                </tr>
+                <tr>
+                  <td><strong>۲-الف</strong></td>
+                  <td>پیگیری تصویب نهایی منشور اخلاقی در هیأت‌مدیره</td>
+                  <td>۱۴۰۵/۰۹/۲۲</td>
+                  <td><span class="badge b-uploaded">بارگذاری‌شده</span></td>
+                  <td><button class="btn btn-outline" onclick="openClauseModal('۲-الف')">بارگذاری/تأیید</button></td>
+                </tr>
+                <tr>
+                  <td><strong>۴-ج</strong></td>
+                  <td>رفع نواقص شواهد پروتکل ارجاع و پذیرش مراجعان</td>
+                  <td>۱۴۰۵/۰۹/۲۸</td>
+                  <td><span class="badge b-due">نزدیک سررسید</span></td>
+                  <td><button class="btn btn-outline" onclick="openClauseModal('۴-ج')">بارگذاری/تأیید</button></td>
+                </tr>
+                <tr>
+                  <td><strong>۶-الف</strong></td>
+                  <td>ثبت نتایج نظرسنجی رضایت مراجعان ۳۱ استان</td>
+                  <td>۱۴۰۵/۱۰/۰۵</td>
+                  <td><span class="badge b-zero">شروع‌نشده (۰٪)</span></td>
+                  <td><button class="btn btn-outline" onclick="openClauseModal('۶-الف')">بارگذاری/تأیید</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- کارپوشه جامع مدیر برنامه تعالی (بند ۴) -->
+      <div class="card">
+        <h2>نمای جامع کارپوشه مدیر برنامه تعالی سازمانی — پوشش کامل ۳۰ زیرمعیار (بند ۴)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>کد</th>
+                <th>عنوان زیرمعیار</th>
+                <th>واحد مسئول اصلی</th>
+                <th>واحدهای همکار</th>
+                <th>مهلت اقدام</th>
+                <th>وضعیت مستندات</th>
+                <th>پیشرفت</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>۱-الف</td>
+                <td>فلسفه وجودی و چشم‌انداز را تعریف می‌کند</td>
+                <td>مدیرعامل و برنامه‌ریزی</td>
+                <td>مدیر داخلی، مدیران مراکز</td>
+                <td>۱۴۰۵/۰۹/۱۵</td>
+                <td><span class="badge b-uploaded">بارگذاری‌شده (منتظر تأیید)</span></td>
+                <td>۰٪</td>
+              </tr>
+              <tr>
+                <td>۱-ب</td>
+                <td>نیازهای ذی‌نفعان را شناسایی و درک می‌کند</td>
+                <td>مدیرعامل و برنامه‌ریزی</td>
+                <td>نظارت، آموزش، مالی، مراکز</td>
+                <td>۱۴۰۵/۰۹/۲۰</td>
+                <td><span class="badge b-uploaded">بارگذاری‌شده (منتظر تأیید)</span></td>
+                <td>۰٪</td>
+              </tr>
+              <tr>
+                <td>۳-الف</td>
+                <td>مشتریان: ارتباط پایدار با مراجعان</td>
+                <td>نظارت و آموزش</td>
+                <td>مسئولین فنی مراکز، فناوری</td>
+                <td>۱۴۰۵/۰۹/۲۵</td>
+                <td><span class="badge b-zero">نیازمند تکمیل مستندات</span></td>
+                <td>۰٪</td>
+              </tr>
+              <tr>
+                <td>۴-د</td>
+                <td>تجربه کلی را تعریف و اجرا می‌کند</td>
+                <td>نظارت و آموزش</td>
+                <td>مدیران مراکز، مسئول فنی مرکز</td>
+                <td>۱۴۰۵/۱۰/۰۱</td>
+                <td><span class="badge b-zero">نیازمند تهیه مستندات</span></td>
+                <td>۰٪</td>
+              </tr>
+              <tr>
+                <td>۶-الف</td>
+                <td>نتایج برداشت مشتریان/مراجعان</td>
+                <td>مالی و واحدهای مرتبط</td>
+                <td>نظارت حرفه‌ای، برنامه‌ریزی</td>
+                <td>۱۴۰۵/۱۰/۱۰</td>
+                <td><span class="badge b-zero">فاقد مستندات مصوب</span></td>
+                <td>۰٪</td>
+              </tr>
+              <tr>
+                <td>۷</td>
+                <td>نتایج عملکرد استراتژیک و عملیاتی</td>
+                <td>مالی و واحدهای مرتبط</td>
+                <td>برنامه‌ریزی، نظارت، آموزش</td>
+                <td>۱۴۰۵/۱۰/۱۵</td>
+                <td><span class="badge b-uploaded">بارگذاری‌شده (منتظر تأیید)</span></td>
+                <td>۰٪</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         تب ۳: پروژه‌های بهبود، شناسنامه و گانت‌چارت (بند ۶ و ۷)
+         ========================================================= -->
+    <div id="tab-projects" class="tab-panel">
+      <div class="change-req-box" id="box-item-6">
+        <div class="change-req-info">
+          <h3>بند ۶ و ۷ اصلاحات: شناسنامه پروژه بهبود + گزارش هفتگی واحدها + گانت‌چارت و آرشیو نسخه‌های ماهانه</h3>
+          <p>برای هر پروژه فرم شناسنامه در سامانه طراحی شده و امکان بارگذاری فایل اکسل گانت‌چارت ماهانه همراه با نگهداری سوابق ماه‌های قبل فراهم است.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <label class="approve-toggle">
+            <input type="checkbox" class="req-check" data-id="6" data-title="مدیریت پروژه‌های بهبود، گزارش هفتگی و گانت‌چارت ماهانه با حفظ سوابق (بند ۶)" onchange="syncApproval(this)" />
+            تأیید بند ۶
+          </label>
+          <label class="approve-toggle">
+            <input type="checkbox" class="req-check" data-id="7" data-title="طراحی فرم شناسنامه پروژه و امکان بارگذاری فایل شناسنامه (بند ۷)" onchange="syncApproval(this)" />
+            تأیید بند ۷
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>فرم شناسنامه پروژه بهبود (نمونه: PRJ-01 تدوین برنامه راهبردی سه ساله دوم)</h2>
+        <div class="form-grid">
+          <div class="field-group"><label>شناسه و عنوان پروژه</label><input type="text" value="PRJ-01 — تدوین برنامه راهبردی سه ساله دوم" readonly /></div>
+          <div class="field-group"><label>معیارهای مرتبط</label><input type="text" value="معیار ۱ (۱-الف تا ۱-هـ) و معیار ۵" readonly /></div>
+          <div class="field-group"><label>واحد مسئول اصلی</label><input type="text" value="مدیریت برنامه‌ریزی، توسعه و تعالی سازمانی" readonly /></div>
+          <div class="field-group"><label>واحدهای همکار</label><input type="text" value="مدیرعامل، مدیر داخلی، نظارت، آموزش، مالی، مراکز" readonly /></div>
+          <div class="field-group"><label>تاریخ شروع و پایان</label><input type="text" value="۱۴۰۵/۰۲/۰۱ لغایت ۱۴۰۵/۱۰/۳۰" readonly /></div>
+          <div class="field-group"><label>خروجی‌های مورد انتظار</label><input type="text" value="سند راهبردی مصوب (مدل برایسون)، ماتریس QSPM، نقشه BSC" readonly /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field-group"><label>شاخص‌های سنجش پیشرفت پروژه</label><input type="text" value="تعداد کارگاه‌های برگزارشده (۱۲ جلسه)، درصد تکمیل کاربرگ‌ها، تصویب هیأت‌مدیره" /></div>
+          <div class="field-group"><label>ریسک‌های مرتبط و گلوگاه‌های اجرایی</label><input type="text" value="تأخیر در ارسال داده‌های تحلیلی مراکز استانی؛ تداخل جلسات مدیران" /></div>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button class="btn">ذخیره تغییرات شناسنامه</button>
+          <label class="btn btn-outline" style="cursor:pointer;">📎 بارگذاری فایل PDF/Word شناسنامه مصوب <input type="file" style="display:none;" /></label>
+          <span style="font-size:12px; color:#059669;">✓ فایل پیوست فعلی: <code>PRJ-01_Charter_Signed.pdf</code></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ساختار شکست کار (WBS)، گانت‌چارت ماهانه و آرشیو نسخه‌های اکسل (بند ۶)</h2>
+        <div class="table-wrap">
+          <table class="gantt-table">
+            <thead>
+              <tr>
+                <th>فعالیت‌های ساختار شکست کار (WBS)</th>
+                <th>مسئول</th>
+                <th>فروردین</th>
+                <th>اردیبهشت</th>
+                <th>خرداد</th>
+                <th>تیر</th>
+                <th>مرداد</th>
+                <th>شهریور</th>
+                <th>مهر</th>
+                <th>آبان</th>
+                <th>آذر</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>۱. بازنگری ارکان جهت‌ساز (چشم‌انداز/مأموریت)</td>
+                <td>برنامه‌ریزی</td>
+                <td><div class="gantt-bar"><div class="gantt-fill done" style="width:100%"></div></div></td>
+                <td><div class="gantt-bar"><div class="gantt-fill done" style="width:100%"></div></div></td>
+                <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+              </tr>
+              <tr>
+                <td>۲. تحلیل ذی‌نفعان (۶۰ گروه) و محیط SWOT/PESTEL</td>
+                <td>برنامه‌ریزی / واحدها</td>
+                <td>-</td>
+                <td><div class="gantt-bar"><div class="gantt-fill done" style="width:100%"></div></div></td>
+                <td><div class="gantt-bar"><div class="gantt-fill done" style="width:100%"></div></div></td>
+                <td><div class="gantt-bar"><div class="gantt-fill done" style="width:100%"></div></div></td>
+                <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+              </tr>
+              <tr>
+                <td>۳. تدوین اهداف کلان، استراتژی‌ها و نقشه BSC</td>
+                <td>کمیته راهبردی</td>
+                <td>-</td><td>-</td><td>-</td><td>-</td>
+                <td><div class="gantt-bar"><div class="gantt-fill done" style="width:100%"></div></div></td>
+                <td><div class="gantt-bar"><div class="gantt-fill done" style="width:100%"></div></div></td>
+                <td><div class="gantt-bar"><div class="gantt-fill" style="width:75%"></div></div></td>
+                <td>-</td><td>-</td>
+              </tr>
+              <tr>
+                <td>۴. تصویب نهایی در هیأت‌مدیره و ابلاغ به ۳۱ استان</td>
+                <td>مدیرعامل</td>
+                <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                <td><div class="gantt-bar"><div class="gantt-fill" style="width:30%"></div></div></td>
+                <td><div class="gantt-bar"><div class="gantt-fill" style="width:0%"></div></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid var(--border);">
+            <strong>ثبت گزارش هفتگی واحد (ورودی به‌روزرسانی ماهانه گانت):</strong>
+            <div style="margin-top:8px; display:grid; gap:8px;">
+              <input type="text" placeholder="شرح فعالیت انجام‌شده و مستندسازی این هفته..." />
+              <div style="display:flex; gap:8px;">
+                <input type="file" />
+                <button class="btn btn-teal">ثبت گزارش هفتگی</button>
+              </div>
+            </div>
+          </div>
+          <div style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid var(--border);">
+            <strong>آرشیو نسخه‌های ماهانه گانت‌چارت اکسل (حفظ سوابق):</strong>
+            <ul style="margin:8px 0; padding-right:18px; font-size:12px;">
+              <li>نسخه آذر ۱۴۰۵ (فعال): <code>Gantt_PRJ01_1405_09.xlsx</code></li>
+              <li>نسخه آبان ۱۴۰۵ (بایگانی): <code>Gantt_PRJ01_1405_08.xlsx</code></li>
+              <li>نسخه مهر ۱۴۰۵ (بایگانی): <code>Gantt_PRJ01_1405_07.xlsx</code></li>
+            </ul>
+            <label class="btn btn-outline" style="cursor:pointer;">📤 بارگذاری نسخه اکسل ماه جدید <input type="file" style="display:none;" /></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         تب ۴: اقدامات بهبود، مهلت، یادآوری و ثبت تأخیر (بند ۱۲)
+         ========================================================= -->
+    <div id="tab-actions" class="tab-panel">
+      <div class="change-req-box" id="box-item-12">
+        <div class="change-req-info">
+          <h3>بند ۱۲ اصلاحات: تعیین مهلت، یادآوری خودکار و ثبت علت تأخیر همراه با حفظ سابقه تغییرات</h3>
+          <p>برای هر اقدام، تاریخ شروع، مهلت انجام، خروجی مورد انتظار و تاریخ تکمیل ثبت می‌شود. در صورت تأخیر، ثبت علت و مهلت جدید بدون پاک شدن مهلت قبلی الزامی است.</p>
+        </div>
+        <label class="approve-toggle">
+          <input type="checkbox" class="req-check" data-id="12" data-title="تعیین مهلت، یادآوری و پیگیری اقدامات معوق با حفظ سابقه تأخیر (بند ۱۲)" onchange="syncApproval(this)" />
+          تأیید اعمال بند ۱۲
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>فهرست اقدامات بهبود و پیگیری مهلت‌ها</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>عنوان اقدام / وظیفه</th>
+                <th>مرتبط با</th>
+                <th>مسئول انجام</th>
+                <th>شروع / مهلت</th>
+                <th>خروجی مورد انتظار</th>
+                <th>وضعیت</th>
+                <th>ثبت تأخیر / سابقه</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>تکمیل کاربرگ خودارزیابی ۱-الف</strong></td>
+                <td>معیار ۱-الف</td>
+                <td>مدیر برنامه‌ریزی و تعالی</td>
+                <td>۱۴۰۵/۰۹/۰۱ تا <strong>۱۴۰۵/۰۹/۱۵</strong></td>
+                <td>فرم خودارزیابی امضاشده</td>
+                <td><span class="badge b-late">معوق (۵ روز تأخیر)</span></td>
+                <td><button class="btn" onclick="openDelayModal('تکمیل کاربرگ خودارزیابی ۱-الف', '۱۴۰۵/۰۹/۱۵')">ثبت علت و مهلت جدید</button></td>
+              </tr>
+              <tr>
+                <td><strong>بازبینی دستورالعمل پذیرش مراجعان</strong></td>
+                <td>معیار ۴-ج</td>
+                <td>مدیر نظارت حرفه‌ای</td>
+                <td>۱۴۰۵/۰۹/۰۵ تا <strong>۱۴۰۵/۰۹/۲۸</strong></td>
+                <td>SOP-04 نسخه بازنگری‌شده</td>
+                <td><span class="badge b-due">نزدیک به سررسید</span></td>
+                <td><button class="btn btn-outline" onclick="openDelayModal('بازبینی دستورالعمل پذیرش مراجعان', '۱۴۰۵/۰۹/۲۸')">مشاهده سابقه</button></td>
+              </tr>
+              <tr>
+                <td><strong>ارائه جدول شاخص‌های مالی ۳ ساله</strong></td>
+                <td>معیار ۷</td>
+                <td>مدیر مالی و اداری</td>
+                <td>۱۴۰۵/۰۹/۱۰ تا <strong>۱۴۰۵/۱۰/۰۵</strong></td>
+                <td>جدول ترازنامه و نسبت‌ها</td>
+                <td><span class="badge b-prog">در حال انجام</span></td>
+                <td><button class="btn btn-outline" onclick="openDelayModal('ارائه جدول شاخص‌های مالی ۳ ساله', '۱۴۰۵/۱۰/۰۵')">مشاهده سابقه</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         تب ۵: بخش مستقل خودارزیابی (بند ۵)
+         ========================================================= -->
+    <div id="tab-self-eval" class="tab-panel">
+      <div class="change-req-box" id="box-item-5">
+        <div class="change-req-info">
+          <h3>بند ۵ اصلاحات: افزودن بخش مستقل «خودارزیابی» منطبق با نمونه PDF و پروفرمای ارسالی</h3>
+          <p>فرم‌ها به تفکیک معیار و زیرمعیار (به‌ویژه <strong>معیار ۱ - زیرمعیار الف</strong>) دقیقاً مطابق فرم آموزشی مدیران طراحی شده و امکان بارگذاری اسکن فرم و استخراج/بازبینی داده‌ها وجود دارد.</p>
+        </div>
+        <label class="approve-toggle">
+          <input type="checkbox" class="req-check" data-id="5" data-title="افزودن بخش مستقل خودارزیابی منطبق با پروفرمای PDF و بارگذاری اسکن (بند ۵)" onchange="syncApproval(this)" />
+          تأیید اعمال بند ۵
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>انتخاب معیار و زیرمعیار جهت تکمیل فرم خودارزیابی</h2>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+          <select style="min-width:260px;">
+            <option>معیار ۱ ـ فلسفه وجودی، چشم‌انداز و استراتژی</option>
+            <option>معیار ۲ ـ فرهنگ سازمانی و رهبری</option>
+            <option>معیار ۳ ـ مشارکت ذی‌نفعان</option>
+            <option>معیار ۴ ـ خلق ارزش پایدار</option>
+            <option>معیار ۵ ـ هدایت عملکرد و تحول</option>
+          </select>
+          <select style="min-width:320px;">
+            <option selected>زیرمعیار ۱-الف: فلسفه وجودی و چشم‌انداز را تعریف می‌کند (منطبق با پروفرما)</option>
+            <option>زیرمعیار ۱-ب: نیازهای ذی‌نفعان را شناسایی و درک می‌کند</option>
+            <option>زیرمعیار ۱-ج: تحلیل زیست‌بوم و فرصت‌ها/چالش‌های اثرگذار</option>
+          </select>
+        </div>
+
+        <!-- بخش بارگذاری اسکن فرم تکمیل‌شده و استخراج خودکار -->
+        <div style="background:#eff6ff; border:1px dashed #2563eb; border-radius:12px; padding:14px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <strong style="color:#1e40af;">بارگذاری اسکن فرم خودارزیابی کاغذی تکمیل‌شده (PDF / تصویر):</strong>
+            <div style="font-size:12px; color:#334155;">فایل اسکن به‌عنوان پیوست رسمی ذخیره می‌شود و در صورت فعال‌سازی استخراج خودکار (OCR)، فیلدهای زیر پیش‌پر شده و منتظر بازبینی و تأیید شما می‌مانند.</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="file" accept=".pdf,.jpg,.png" />
+            <button class="btn" onclick="simulateOcrFill()">استخراج و پیش‌پر کردن فرم</button>
+          </div>
+        </div>
+
+        <!-- فرم منطبق با پروفرمای معیار ۱-الف -->
+        <div class="proforma-box">
+          <div class="proforma-header">کاربرگ خودارزیابی الگوی تعالی سازمانی — معیار ۱، زیرمعیار «الف»: فلسفه وجودی و چشم‌انداز را تعریف می‌کند</div>
+          <div class="form-grid">
+            <div class="field-group">
+              <label>واحد / مرکز تکمیل‌کننده</label>
+              <input type="text" id="se_unit" value="مدیریت برنامه‌ریزی، توسعه و تعالی سازمانی" />
+            </div>
+            <div class="field-group">
+              <label>نام و سمت تکمیل‌کننده</label>
+              <input type="text" id="se_person" value="سید محمد خدائی — مدیر برنامه‌ریزی، توسعه و تعالی سازمانی" />
+            </div>
+            <div class="field-group">
+              <label>تاریخ تکمیل فرم</label>
+              <input type="text" id="se_date" value="۱۴۰۵/۰۹/۲۰" />
+            </div>
+          </div>
+
+          <div class="field-group" style="margin-bottom:10px;">
+            <label>۱. رویکردها و اقدامات انجام‌شده (تشریح نحوه تدوین و بازنگری فلسفه وجودی، چشم‌انداز، مأموریت و ارزش‌ها):</label>
+            <textarea rows="3" id="se_approach">بازنگری ارکان جهت‌ساز ۱۴۰۲ در تدوین سند راهبردی سه ساله دوم بر اساس مدل برایسون و مشارکت مدیران ستادی و مراکز استانی.</textarea>
+          </div>
+          <div class="field-group" style="margin-bottom:10px;">
+            <label>۲. میزان جاری‌سازی و فراگیری در سطوح سازمان (ستاد و ۳۱ مرکز استانی):</label>
+            <textarea rows="2" id="se_deployment">ابلاغ رسمی به کلیه واحدهای ستادی و ۳۱ مرکز استانی، درج در پورتال سازمانی و برگزاری جلسات توجیهی.</textarea>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label>۳. نقاط قوت کلیدی احصاشده:</label>
+              <textarea rows="2" id="se_strengths">شفافیت بیانیه مأموریت در حوزه سلامت روان جامعه هدف و همسویی با منشور اخلاقی.</textarea>
+            </div>
+            <div class="field-group">
+              <label>۴. زمینه‌های قابل بهبود (پیشنهاد اقدام اصلاحی):</label>
+              <textarea rows="2" id="se_ofi">نیاز به اجرای سنجش دوره‌ای میزان آگاهی و درک عملی کارکنان مراکز از ارزش‌های سازمانی.</textarea>
+            </div>
+          </div>
+          <div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
+            <button class="btn btn-teal" onclick="alert('فرم خودارزیابی معیار ۱-الف همراه با پیوست اسکن ثبت شد.')">تأیید بازبینی و ثبت نهایی فرم خودارزیابی</button>
+            <span id="ocrStatus" style="font-size:12px; color:#059669; font-weight:700;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         تب ۶: معیارها، زیرمعیارها، ساختار درختی و رفع هم‌پوشانی (بند ۹، ۱۰، ۱۱)
+         ========================================================= -->
+    <div id="tab-criteria" class="tab-panel">
+      <div class="change-req-box" id="box-item-9">
+        <div class="change-req-info">
+          <h3>بند ۹، ۱۰ و ۱۱ اصلاحات: بندهای قابل کلیک، حذف خط‌خوردگی متن، وضعیت‌های چهارگانه و ادغام نمای انطباق با ساختار شرکت</h3>
+          <p>با کلیک روی هر بند، پنجره جزئیات (مستندات موردنیاز، بارگذاری‌شده، نواقص، اقدامات و امکان بارگذاری) باز می‌شود. علامت‌گذاری تکمیل <strong>باعث خط خوردن متن نمی‌شود</strong> و بخش تکراری «انطباق با ساختار شرکت» در همین نما یکپارچه شده است.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <label class="approve-toggle">
+            <input type="checkbox" class="req-check" data-id="9" data-title="اصلاح عملکرد ساختار درختی الگوی تعالی و حذف خط‌خوردگی متن (بند ۹)" onchange="syncApproval(this)" />
+            تأیید بند ۹
+          </label>
+          <label class="approve-toggle">
+            <input type="checkbox" class="req-check" data-id="10" data-title="رفع هم‌پوشانی بخش‌های الگوی تعالی و انطباق با ساختار شرکت (بند ۱۰)" onchange="syncApproval(this)" />
+            تأیید بند ۱۰
+          </label>
+          <label class="approve-toggle">
+            <input type="checkbox" class="req-check" data-id="11" data-title="تعیین مسئولیت اولیه معیارها (۱-۲ مدیرعامل/برنامه‌ریزی، ۳-۵ نظارت/آموزش، ۶-۷ مالی) (بند ۱۱)" onchange="syncApproval(this)" />
+            تأیید بند ۱۱
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ساختار درختی یکپارچه الگوی تعالی و انطباق با واحدهای مسئول (بند ۹ و ۱۰)</h2>
+        <p style="font-size:12px; color:var(--muted); margin-top:-6px;">روی هر یک از بندهای زیر کلیک کنید تا پنجره مستندات، نواقص و بارگذاری فایل باز شود:</p>
+
+        <!-- معیار ۱ -->
+        <div class="efqm-criterion">
+          <div class="efqm-crit-header">
+            <span>معیار ۱ ـ فلسفه وجودی، چشم‌انداز و استراتژی <span class="badge b-zero" style="margin-right:8px;">مسئول اصلی: مدیرعامل و برنامه‌ریزی</span></span>
+            <span style="font-size:12px; color:var(--primary);">پیشرفت اولیه: ۰٪</span>
+          </div>
+          <div class="efqm-sub-list">
+            <div class="efqm-clause-item" onclick="openClauseModal('۱-الف')">
+              <div>
+                <div class="efqm-clause-title">۱-الف: فلسفه وجودی و چشم‌انداز را تعریف می‌کند</div>
+                <div style="font-size:11.5px; color:var(--muted);">مسئول: مدیرعامل و برنامه‌ریزی | همکار: مدیر داخلی، مدیران مراکز</div>
+              </div>
+              <div>
+                <span class="badge b-uploaded">در انتظار بررسی (۴ فایل بارگذاری‌شده)</span>
+              </div>
+            </div>
+            <div class="efqm-clause-item" onclick="openClauseModal('۱-ب')">
+              <div>
+                <div class="efqm-clause-title">۱-ب: نیازهای ذی‌نفعان را شناسایی و درک می‌کند</div>
+                <div style="font-size:11.5px; color:var(--muted);">مسئول: مدیرعامل و برنامه‌ریزی | همکار: نظارت، آموزش، مالی</div>
+              </div>
+              <div>
+                <span class="badge b-approved">تکمیل‌شده (نمونه تأییدشده بدون خط‌خوردگی متن)</span>
+              </div>
+            </div>
+            <div class="efqm-clause-item" onclick="openClauseModal('۱-د')">
+              <div>
+                <div class="efqm-clause-title">۱-د: تدوین و توسعه استراتژی (مرتبط با پروژه PRJ-01)</div>
+                <div style="font-size:11.5px; color:var(--muted);">مسئول: مدیرعامل و برنامه‌ریزی | همکار: تمام واحدها</div>
+              </div>
+              <div>
+                <span class="badge b-prog">در حال انجام</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- معیار ۴ -->
+        <div class="efqm-criterion">
+          <div class="efqm-crit-header">
+            <span>معیار ۴ ـ خلق ارزش پایدار <span class="badge b-zero" style="margin-right:8px;">مسئول اصلی: نظارت و آموزش</span></span>
+            <span style="font-size:12px; color:var(--primary);">پیشرفت اولیه: ۰٪</span>
+          </div>
+          <div class="efqm-sub-list">
+            <div class="efqm-clause-item" onclick="openClauseModal('۴-ج')">
+              <div>
+                <div class="efqm-clause-title">۴-ج: ارائه و پشتیبانی خدمات (پذیرش و ارجاع مراجعان)</div>
+                <div style="font-size:11.5px; color:var(--muted);">مسئول: نظارت و آموزش | همکار: مدیران مراکز، مسئول فنی مرکز</div>
+              </div>
+              <div>
+                <span class="badge b-zero">شروع‌نشده (نیازمند تکمیل مستندات)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- معیار ۷ -->
+        <div class="efqm-criterion">
+          <div class="efqm-crit-header">
+            <span>معیار ۷ ـ نتایج عملکرد استراتژیک و عملیاتی <span class="badge b-zero" style="margin-right:8px;">مسئول اصلی: مالی و واحدهای مرتبط</span></span>
+            <span style="font-size:12px; color:var(--primary);">پیشرفت اولیه: ۰٪</span>
+          </div>
+          <div class="efqm-sub-list">
+            <div class="efqm-clause-item" onclick="openClauseModal('۷')">
+              <div>
+                <div class="efqm-clause-title">۷: نتایج عملکرد استراتژیک و عملیاتی (مرتبط با پروژه PRJ-05)</div>
+                <div style="font-size:11.5px; color:var(--muted);">مسئول: مالی و واحدهای مرتبط | همکار: برنامه‌ریزی، نظارت، مراکز</div>
+              </div>
+              <div>
+                <span class="badge b-uploaded">در انتظار بررسی</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         تب ۷: شاخص‌های کلیدی عملکرد (KPI) چندساله (بند ۸)
+         ========================================================= -->
+    <div id="tab-kpi" class="tab-panel">
+      <div class="change-req-box" id="box-item-8">
+        <div class="change-req-info">
+          <h3>بند ۸ اصلاحات: ثبت و نمایش روند چندساله شاخص‌ها (حداقل ۳ تا ۴ سال+) و نمایش «فاقد اطلاعات» به‌جای صفر</h3>
+          <p>جدول اطلاعات چندساله و نمودار روند در کنار هم نمایش داده می‌شوند، بازه سال‌ها قابل انتخاب است، مقادیر هدف با عملکرد واقعی مقایسه می‌شوند و سال‌های بدون داده با برچسب <strong>«فاقد اطلاعات»</strong> مشخص می‌گردند.</p>
+        </div>
+        <label class="approve-toggle">
+          <input type="checkbox" class="req-check" data-id="8" data-title="تکمیل شاخص‌های کلیدی عملکرد (KPI) چندساله و نمایش «فاقد اطلاعات» به‌جای صفر (بند ۸)" onchange="syncApproval(this)" />
+          تأیید اعمال بند ۸
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>پایش چندساله شاخص‌های کلیدی عملکرد (KPI) — جدول و نمودار مقایسه‌ای</span>
+          <div style="display:flex; gap:8px; align-items:center; font-size:12px;">
+            <span>انتخاب بازه نمایش:</span>
+            <select id="kpiRangeSelect" onchange="renderKpiChart()">
+              <option value="4" selected>۴ ساله (۱۴۰۲ تا ۱۴۰۵)</option>
+              <option value="3">۳ ساله (۱۴۰۲ تا ۱۴۰۴)</option>
+            </select>
+            <span>انتخاب شاخص نمودار:</span>
+            <select id="kpiMetricSelect" onchange="renderKpiChart()">
+              <option value="sales">فروش کل شرکت (میلیون ریال)</option>
+              <option value="services">تعداد واحد خدمت ارائه‌شده به مددجویان</option>
+              <option value="satisfaction">رضایت کلی مشتریان از خدمات (٪)</option>
+            </select>
+          </div>
+        </h2>
+
+        <div class="grid-2">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>عنوان شاخص</th>
+                  <th>۱۴۰۲</th>
+                  <th>۱۴۰۳</th>
+                  <th>۱۴۰۴</th>
+                  <th>هدف ۱۴۰۵</th>
+                  <th>عملکرد ۱۴۰۵</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>فروش کل شرکت (میلیون ریال)</strong></td>
+                  <td>۹۸۰,۴۰۰</td>
+                  <td>۱,۵۲۱,۷۴۱</td>
+                  <td>۲,۰۸۳,۳۵۹</td>
+                  <td>۲,۵۰۰,۰۰۰</td>
+                  <td><span class="badge b-zero">فاقد اطلاعات</span></td>
+                </tr>
+                <tr>
+                  <td><strong>تعداد واحد خدمت به مددجویان</strong></td>
+                  <td>۳۱۰,۰۰۰</td>
+                  <td>۳۸۰,۰۰۰</td>
+                  <td>۴۱۰,۰۰۰</td>
+                  <td>۴۵۰,۰۰۰</td>
+                  <td><span class="badge b-zero">فاقد اطلاعات</span></td>
+                </tr>
+                <tr>
+                  <td><strong>رضایت کلی مشتریان از خدمات (٪)</strong></td>
+                  <td><span class="badge b-zero">فاقد اطلاعات</span></td>
+                  <td>۸۵٪</td>
+                  <td>۸۹٪</td>
+                  <td>۹۲٪</td>
+                  <td><span class="badge b-zero">فاقد اطلاعات</span></td>
+                </tr>
+                <tr>
+                  <td><strong>نسبت جاری (٪)</strong></td>
+                  <td>۱۱۵٪</td>
+                  <td>۱۲۸٪</td>
+                  <td>۱۵۹٪</td>
+                  <td>۱۶۵٪</td>
+                  <td><span class="badge b-zero">فاقد اطلاعات</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="margin-top:10px; font-size:11.5px; color:var(--muted);">
+              * توجه: سال‌های دارای برچسب <strong>«فاقد اطلاعات»</strong> در نمودار با نقطه گسسته (null) نمایش داده می‌شوند و هرگز به صورت خودکار صفر ثبت نمی‌گردند.
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px;">
+            <strong id="kpiChartTitle" style="color:var(--primary); font-size:13px;">نمودار روند چندساله و مقایسه با هدف: فروش کل شرکت</strong>
+            <svg id="kpiSvgChart" viewBox="0 0 460 220" style="width:100%; height:220px; margin-top:8px;"></svg>
+            <div style="display:flex; gap:16px; justify-content:center; font-size:11.5px; margin-top:4px;">
+              <span><strong style="color:#7f1d3a;">●</strong> عملکرد واقعی ثبت‌شده</span>
+              <span><strong style="color:#059669;">◆</strong> مقدار هدف (Target)</span>
+              <span><strong style="color:#94a3b8;">○</strong> فاقد اطلاعات (غیرصفر)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         تب ۸: اصلاح ساختار سازمانی و نمایش سمت‌ها (بند ۱)
+         ========================================================= -->
+    <div id="tab-org" class="tab-panel">
+      <div class="change-req-box" id="box-item-1">
+        <div class="change-req-info">
+          <h3>بند ۱ اصلاحات: اصلاح ساختار سازمانی و نمایش سمت‌ها</h3>
+          <p>۱) محدود شدن نمایش به مدیرعامل، ۴ مدیریت و مدیران مراکز | ۲) عدم نمایش کارشناسان در نمای اصلی (بدون حذف از دیتابیس) | ۳) قرارگیری <strong>مدیر داخلی</strong> پس از مدیرعامل و بالاتر از سایر مدیریت‌ها | ۴) اصلاح سمت به <strong>«مسئول فنی مرکز»</strong> بدون عنوان مدیر | ۵) حذف نام <strong>«آزاد احمدیان»</strong>.</p>
+        </div>
+        <label class="approve-toggle">
+          <input type="checkbox" class="req-check" data-id="1" data-title="اصلاح ساختار سازمانی، جایگاه مدیر داخلی، عنوان مسئول فنی مرکز و حذف نام آزاد احمدیان (بند ۱)" onchange="syncApproval(this)" />
+          تأیید اعمال بند ۱
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>نمودار گرافیکی اصلاح‌شده ساختار سازمانی شرکت راه زندگی (رُز سفید)</span>
+          <span class="badge b-approved">کارشناسان در دیتابیس محفوظ اما در نمای اصلی مخفی هستند</span>
+        </h2>
+
+        <div class="tree-viewport">
+          <div class="org-tree">
+            <ul>
+              <li>
+                <div class="node-card root">
+                  <div class="node-title">هیأت مدیره شرکت راه زندگی (رُز سفید)</div>
+                  <div class="node-person">رکن عالی سیاست‌گذاری و تصویب</div>
+                </div>
+                <ul>
+                  <li>
+                    <div class="node-card ceo">
+                      <div class="node-avatar">م.ع</div>
+                      <div class="node-title">مدیرعامل</div>
+                      <div class="node-person">دکتر محمدعلی علیمردانی</div>
+                    </div>
+                    <ul>
+                      <li>
+                        <!-- بند ۱-۳: مدیر داخلی پس از مدیرعامل و بالاتر از سایر مدیریت‌ها -->
+                        <div class="node-card internal">
+                          <div class="node-avatar" style="background:#dbeafe; color:#1e40af;">م.د</div>
+                          <div class="node-title">مدیر داخلی</div>
+                          <div class="node-person">جانشین و هماهنگ‌کننده ستاد و مراکز</div>
+                          <span class="highlight-tag">جایگاه اصلاح‌شده: بالاتر از مدیریت‌ها</span>
+                        </div>
+                        <ul>
+                          <li>
+                            <div class="node-card mgr">
+                              <div class="node-avatar">ح.ط</div>
+                              <div class="node-title">مدیریت نظارت حرفه‌ای</div>
+                              <div class="node-person">حامد طالب‌نژاد</div>
+                            </div>
+                          </li>
+                          <li>
+                            <div class="node-card mgr">
+                              <div class="node-avatar">ز.ن</div>
+                              <div class="node-title">مدیریت آموزش و دپارتمان‌ها</div>
+                              <div class="node-person">زهرا نوری</div>
+                            </div>
+                          </li>
+                          <li>
+                            <div class="node-card mgr">
+                              <div class="node-avatar">ع.ش</div>
+                              <div class="node-title">مدیریت مالی و اداری</div>
+                              <div class="node-person">عمار شکرالهی</div>
+                            </div>
+                          </li>
+                          <li>
+                            <div class="node-card mgr">
+                              <div class="node-avatar">م.خ</div>
+                              <div class="node-title">مدیریت برنامه‌ریزی و تعالی</div>
+                              <div class="node-person">سید محمد خدائی</div>
+                            </div>
+                          </li>
+                          <li>
+                            <div class="node-card mgr">
+                              <div class="node-avatar">م.م</div>
+                              <div class="node-title">مدیران مراکز استانی</div>
+                              <div class="node-person">مدیران مراکز ۳۱ استان کشور</div>
+                            </div>
+                            <ul>
+                              <li>
+                                <!-- بند ۱-۴ و ۱-۵: مسئول فنی مرکز بدون عنوان مدیر و بدون نام آزاد احمدیان -->
+                                <div class="node-card tech-resp">
+                                  <div class="node-avatar" style="background:#ccfbf1; color:#0f766e;">ف.م</div>
+                                  <div class="node-title">مسئول فنی مرکز</div>
+                                  <div class="node-person">مسئولان فنی مراکز استانی</div>
+                                  <span class="highlight-tag" style="background:#ccfbf1; color:#0f766e;">اصلاح‌شده (بدون نام قبلی و عنوان مدیر)</span>
+                                </div>
+                              </li>
+                            </ul>
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         تب ۹: گزارش‌ها و پیگیری فعالیت‌ها (بند ۱۲ و ۱۳)
+         ========================================================= -->
+    <div id="tab-reports" class="tab-panel">
+      <div class="change-req-box" id="box-item-13">
+        <div class="change-req-info">
+          <h3>بند ۱۳ اصلاحات: گزارش‌ها و پیگیری فعالیت‌ها (تجمیع پیشرفت معیارها، پروژه‌ها، اقدامات و تأخیرها)</h3>
+          <p>نمای مدیریتی جهت پایش عملکرد واحدها، مقایسه پیشرفت برنامه‌ریزی‌شده با واقعی و رصد اقدامات معوق بدون نیاز به جستجو در بخش‌های پراکنده.</p>
+        </div>
+        <label class="approve-toggle">
+          <input type="checkbox" class="req-check" data-id="13" data-title="شفاف‌سازی منوها، حفظ بخش‌های مناسب و راه‌اندازی گزارش‌ها و پیگیری فعالیت‌ها (بند ۱۳)" onchange="syncApproval(this)" />
+          تأیید اعمال بند ۱۳
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>گزارش تجمیعی پیگیری فعالیت‌ها و عملکرد واحدهای سازمانی</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>واحد سازمانی</th>
+                <th>معیارهای تحت مسئولیت</th>
+                <th>پروژه‌های بهبود فعال</th>
+                <th>اقدامات در جریان</th>
+                <th>اقدامات معوق</th>
+                <th>مستندات بارگذاری / تأییدشده</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>مدیرعامل و برنامه‌ریزی</strong></td>
+                <td>معیارهای ۱ و ۲</td>
+                <td>PRJ-01, PRJ-02</td>
+                <td>۵ اقدام</td>
+                <td><span class="badge b-late">۱ مورد</span></td>
+                <td>۷ بارگذاری / ۰ تأیید</td>
+              </tr>
+              <tr>
+                <td><strong>نظارت حرفه‌ای و آموزش</strong></td>
+                <td>معیارهای ۳، ۴ و ۵</td>
+                <td>PRJ-04, PRJ-06</td>
+                <td>۸ اقدام</td>
+                <td><span class="badge b-late">۱ مورد</span></td>
+                <td>۹ بارگذاری / ۰ تأیید</td>
+              </tr>
+              <tr>
+                <td><strong>مدیریت مالی و اداری</strong></td>
+                <td>معیارهای ۶ و ۷ (درجه اول)</td>
+                <td>PRJ-03, PRJ-05</td>
+                <td>۴ اقدام</td>
+                <td><span class="badge b-approved">۰ مورد</span></td>
+                <td>۲ بارگذاری / ۰ تأیید</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         تب ۱۰: فرم صورت‌جلسه تأیید نهایی کارفرما
+         ========================================================= -->
+    <div id="tab-approval-sheet" class="tab-panel">
+      <div class="card" style="border-top: 5px solid #f59e0b;">
+        <h2>صورت‌جلسه بررسی و تأیید کارفرما جهت اعمال تغییرات در سامانه مدیریت تعالی (REMS)</h2>
+        <p style="font-size:12.5px; color:var(--muted);">کارفرمای محترم می‌تواند وضعیت هر یک از ۱۳ بند درخواستی را مشخص کرده، توضیحات یا اصلاحات مدنظر خود را بنویسد و خروجی چاپ/PDF یا فایل تأییدیه را صادر نماید.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:55px;">ردیف</th>
+                <th>عنوان بند اصلاحی درخواستی</th>
+                <th style="width:180px;">وضعیت تصمیم کارفرما</th>
+                <th>توضیحات / ملاحظات کارفرما</th>
+              </tr>
+            </thead>
+            <tbody id="approvalSummaryBody"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:18px; background:#f8fafc; padding:16px; border-radius:12px; border:1px solid var(--border);">
+          <div class="form-grid">
+            <div class="field-group">
+              <label>نام و نام خانوادگی تأییدکننده (کارفرما / نماینده مجاز)</label>
+              <input type="text" id="approverName" placeholder="مثلاً: دکتر محمدعلی علیمردانی / سید محمد خدائی" />
+            </div>
+            <div class="field-group">
+              <label>سمت سازمانی</label>
+              <input type="text" id="approverRole" placeholder="مدیرعامل / مدیر برنامه‌ریزی و تعالی سازمانی" />
+            </div>
+            <div class="field-group">
+              <label>تاریخ اعلام نظر</label>
+              <input type="text" id="approvalDate" value="۱۴۰۵/۰۹/۲۰" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label>دستورالعمل نهایی ابلاغی به تیم توسعه نرم‌افزار:</label>
+            <textarea rows="2" id="finalDecisionText" placeholder="تغییرات تأییدشده طبق جدول فوق در نسخه عملیاتی سامانه REMS اعمال گردد..."></textarea>
+          </div>
+          <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-approve-all" onclick="exportApprovalReport()">💾 ذخیره و دانلود فایل HTML صورت‌جلسه امضاشده</button>
+            <button class="btn" onclick="window.print()">🖨️ چاپ فرم تأییدیه</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- مودال جزئیات بند زیرمعیار (بند ۹) -->
+  <div class="modal-backdrop" id="clauseModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="margin:0; color:var(--primary);" id="clauseModalTitle">جزئیات بند زیرمعیار</h3>
+        <button class="close-btn" onclick="closeModal('clauseModal')">✕ بستن</button>
+      </div>
+      <div id="clauseModalBody"></div>
+    </div>
+  </div>
+
+  <!-- مودال ثبت علت تأخیر (بند ۱۲) -->
+  <div class="modal-backdrop" id="delayModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="margin:0; color:#b91c1c;" id="delayModalTitle">ثبت علت تأخیر و مهلت جدید (با حفظ سابقه)</h3>
+        <button class="close-btn" onclick="closeModal('delayModal')">✕ بستن</button>
+      </div>
+      <div id="delayModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const ALL_REQUESTS = [
+      { id: "1", title: "اصلاح ساختار سازمانی، جایگاه مدیر داخلی، عنوان مسئول فنی مرکز و حذف نام آزاد احمدیان" },
+      { id: "2", title: "صفر شدن درصد پیشرفت اولیه بدون حذف مستندات + تفکیک وضعیت «بارگذاری‌شده» از «تأییدشده»" },
+      { id: "3", title: "تفکیک کارپوشه اختصاصی به دو بخش مستقل «پروژه‌های بهبود» و «اقدامات بهبود»" },
+      { id: "4", title: "تکمیل دسترسی جامع کارپوشه مدیر برنامه تعالی سازمانی به تمام ۳۰ زیرمعیار" },
+      { id: "5", title: "افزودن بخش مستقل «خودارزیابی» منطبق با نمونه PDF و پروفرما + بارگذاری اسکن" },
+      { id: "6", title: "مدیریت پروژه‌های بهبود، ثبت گزارش هفتگی و به‌روزرسانی ماهانه گانت‌چارت با حفظ سوابق" },
+      { id: "7", title: "طراحی فرم شناسنامه پروژه‌های بهبود و امکان بارگذاری و مشاهده فایل شناسنامه" },
+      { id: "8", title: "شاخص‌های کلیدی عملکرد (KPI) چندساله (۳ تا ۴ سال+) و نمایش «فاقد اطلاعات» به‌جای صفر" },
+      { id: "9", title: "اصلاح ساختار درختی الگوی تعالی (کلیک‌پذیری بندها و حذف خط‌خوردگی متن هنگام تکمیل)" },
+      { id: "10", title: "رفع هم‌پوشانی بخش‌های الگوی تعالی و انطباق با ساختار شرکت" },
+      { id: "11", title: "تعیین مسئولیت اولیه معیارها (۱-۲ مدیرعامل/برنامه‌ریزی، ۳-۵ نظارت/آموزش، ۶-۷ مالی)" },
+      { id: "12", title: "تعیین مهلت، یادآوری خودکار و پیگیری اقدامات معوق با حفظ سابقه تأخیر" },
+      { id: "13", title: "شفاف‌سازی منوهای اصلی (۹ منوی پیشنهادی) و حفظ بخش‌های مناسب فعلی" }
+    ];
+
+    const approvalState = {};
+    ALL_REQUESTS.forEach(r => approvalState[r.id] = { status: "در انتظار نظر کارفرما", note: "" });
+
+    function openTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+      if (btn) btn.classList.add('active');
+      if (tabId === 'tab-approval-sheet') renderApprovalTable();
+    }
+
+    function syncApproval(checkbox) {
+      const id = checkbox.dataset.id;
+      approvalState[id].status = checkbox.checked ? "تأیید شده جهت اجرا" : "در انتظار نظر کارفرما";
+      const box = document.getElementById(`box-item-${id}`);
+      if (box) box.classList.toggle('approved', checkbox.checked);
+      updateCounter();
+      renderApprovalTable();
+    }
+
+    function approveAllItems() {
+      ALL_REQUESTS.forEach(r => {
+        approvalState[r.id].status = "تأیید شده جهت اجرا";
+      });
+      document.querySelectorAll('.req-check').forEach(cb => {
+        cb.checked = true;
+        const box = document.getElementById(`box-item-${cb.dataset.id}`);
+        if (box) box.classList.add('approved');
+      });
+      updateCounter();
+      renderApprovalTable();
+    }
+
+    function updateCounter() {
+      const count = Object.values(approvalState).filter(x => x.status === "تأیید شده جهت اجرا").length;
+      document.getElementById('approvedCount').textContent = count;
+    }
+
+    function renderApprovalTable() {
+      const tbody = document.getElementById('approvalSummaryBody');
+      tbody.innerHTML = ALL_REQUESTS.map(r => {
+        const st = approvalState[r.id];
+        return `
+          <tr>
+            <td><strong>بند ${r.id}</strong></td>
+            <td>${r.title}</td>
+            <td>
+              <select onchange="changeDecision('${r.id}', this.value)" style="width:100%; font-weight:700;">
+                <option value="در انتظار نظر کارفرما" ${st.status === 'در انتظار نظر کارفرما' ? 'selected' : ''}>⏳ در انتظار نظر</option>
+                <option value="تأیید شده جهت اجرا" ${st.status === 'تأیید شده جهت اجرا' ? 'selected' : ''}>✅ تأیید شده جهت اجرا</option>
+                <option value="تأیید مشروط به اصلاح" ${st.status === 'تأیید مشروط به اصلاح' ? 'selected' : ''}>📝 تأیید با اصلاح جزئی</option>
+                <option value="عدم تأیید / موکول به فاز بعد" ${st.status === 'عدم تأیید / موکول به فاز بعد' ? 'selected' : ''}>❌ موکول به فاز بعد</option>
+              </select>
+            </td>
+            <td>
+              <input type="text" value="${st.note}" oninput="approvalState['${r.id}'].note = this.value" placeholder="در صورت نیاز توضیح یا شرط خود را بنویسید..." style="width:100%;" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function changeDecision(id, val) {
+      approvalState[id].status = val;
+      const cb = document.querySelector(`.req-check[data-id="${id}"]`);
+      if (cb) {
+        cb.checked = (val === "تأیید شده جهت اجرا");
+        const box = document.getElementById(`box-item-${id}`);
+        if (box) box.classList.toggle('approved', cb.checked);
+      }
+      updateCounter();
+    }
+
+    function openClauseModal(code) {
+      document.getElementById('clauseModalTitle').textContent = `پرونده مستندات و اقدامات بند ${code} (بند ۹ اصلاحات)`;
+      document.getElementById('clauseModalBody').innerHTML = `
+        <div style="display:grid; gap:12px;">
+          <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;">
+            <strong>۱. مستندات موردنیاز این بند:</strong>
+            <ul style="margin:6px 0 0; padding-right:18px; font-size:12.5px;">
+              <li>سند مصوب مرتبط با بند ${code}</li>
+              <li>صورت‌جلسه ابلاغ و اطلاع‌رسانی به واحدهای همکار</li>
+            </ul>
+          </div>
+          <div style="background:#f0f9ff; padding:12px; border-radius:10px; border:1px solid #bae6fd;">
+            <strong>۲. مستندات بارگذاری‌شده فعلی (تفکیک وضعیت):</strong>
+            <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
+              <span>📄 <code>DOC_${code}_Draft_1405.pdf</code></span>
+              <span class="badge b-uploaded">بارگذاری‌شده (در انتظار بررسی و تأیید)</span>
+            </div>
+          </div>
+          <div style="background:#fffbeb; padding:12px; border-radius:10px; border:1px solid #fde68a;">
+            <strong>۳. نواقص و موارد باقی‌مانده:</strong>
+            <p style="margin:4px 0 0; font-size:12.5px;">نیاز به بارگذاری نسخه دارای امضای نهایی و ثبت گزارش پایش اثربخشی.</p>
+          </div>
+          <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;">
+            <strong>۴. اقدامات مرتبط و مسئول انجام:</strong>
+            <p style="margin:4px 0 0; font-size:12.5px;">مسئول: واحد متولی معیار | مهلت: ۱۴۰۵/۰۹/۲۵</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; border-top:1px solid #e2e8f0; padding-top:12px;">
+            <input type="file" />
+            <button class="btn">بارگذاری مستند جدید</button>
+            <button class="btn btn-teal" onclick="alert('مستندات تأیید شد و وضعیت بند بدون خط خوردن متن به «تکمیل‌شده» تغییر یافت.')">✓ تأیید مستندات و تکمیل بند</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('clauseModal').classList.add('open');
+    }
+
+    function openDelayModal(taskName, oldDue) {
+      document.getElementById('delayModalTitle').textContent = `مدیریت تأخیر: ${taskName}`;
+      document.getElementById('delayModalBody').innerHTML = `
+        <div style="background:#fef2f2; padding:10px 14px; border-radius:8px; margin-bottom:12px; font-size:12.5px;">
+          <strong>سابقه مهلت‌های قبلی (حفظ تاریخچه تغییرات):</strong>
+          <ul style="margin:6px 0 0; padding-right:18px;">
+            <li>مهلت اولیه ثبت‌شده: <strong>${oldDue}</strong> (منقضی‌شده)</li>
+          </ul>
+        </div>
+        <div class="field-group" style="margin-bottom:10px;">
+          <label>علت تأخیر (الزامی):</label>
+          <textarea rows="2" placeholder="شرح علت تأخیر در انجام اقدام..."></textarea>
+        </div>
+        <div class="field-group" style="margin-bottom:12px;">
+          <label>مهلت جدید پیشنهادی:</label>
+          <input type="text" value="۱۴۰۵/۰۹/۲۸" />
+        </div>
+        <button class="btn btn-teal" onclick="alert('این دکمه نمایشی است؛ در بخش اقدامات بهبود کارپوشه عملیاتی ثبت کنید.'); closeModal('delayModal');">ثبت تمدید مهلت با حفظ سابقه</button>
+      `;
+      document.getElementById('delayModal').classList.add('open');
+    }
+
+    function openProjectModal(prjCode) {
+      openTab('tab-projects');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function simulateOcrFill() {
+      document.getElementById('ocrStatus').textContent = 'این پیش‌نمایش OCR واقعی ندارد؛ اطلاعات را در محیط عملیاتی دستی ثبت کنید.';
+    }
+
+    function renderKpiChart() {
+      const range = document.getElementById('kpiRangeSelect').value;
+      const metric = document.getElementById('kpiMetricSelect').value;
+      const svg = document.getElementById('kpiSvgChart');
+      const titleEl = document.getElementById('kpiChartTitle');
+
+      const datasets = {
+        sales: {
+          title: "روند چندساله و هدف: فروش کل شرکت (میلیون ریال)",
+          years: range === "4" ? ["۱۴۰۲", "۱۴۰۳", "۱۴۰۴", "۱۴۰۵"] : ["۱۴۰۲", "۱۴۰۳", "۱۴۰۴"],
+          actuals: range === "4" ? [980400, 1521741, 2083359, null] : [980400, 1521741, 2083359],
+          targets: range === "4" ? [950000, 1400000, 1900000, 2500000] : [950000, 1400000, 1900000]
+        },
+        services: {
+          title: "روند چندساله و هدف: تعداد واحد خدمت به مددجویان",
+          years: range === "4" ? ["۱۴۰۲", "۱۴۰۳", "۱۴۰۴", "۱۴۰۵"] : ["۱۴۰۲", "۱۴۰۳", "۱۴۰۴"],
+          actuals: range === "4" ? [310000, 380000, 410000, null] : [310000, 380000, 410000],
+          targets: range === "4" ? [300000, 360000, 400000, 450000] : [300000, 360000, 400000]
+        },
+        satisfaction: {
+          title: "روند چندساله و هدف: رضایت کلی مشتریان (٪) — دارای سال فاقد اطلاعات",
+          years: range === "4" ? ["۱۴۰۲", "۱۴۰۳", "۱۴۰۴", "۱۴۰۵"] : ["۱۴۰۲", "۱۴۰۳", "۱۴۰۴"],
+          actuals: range === "4" ? [null, 85, 89, null] : [null, 85, 89],
+          targets: range === "4" ? [80, 84, 88, 92] : [80, 84, 88]
+        }
+      };
+
+      const d = datasets[metric];
+      titleEl.textContent = d.title;
+
+      const allVals = [...d.actuals.filter(v => v !== null), ...d.targets];
+      const maxVal = Math.max(...allVals) * 1.15;
+      const minVal = Math.min(...allVals) * 0.7;
+
+      const w = 440, h = 190, padX = 55, padY = 25;
+      const stepX = (w - padX * 2) / (d.years.length - 1);
+      const getY = val => h - padY - ((val - minVal) / (maxVal - minVal)) * (h - padY * 2);
+
+      let html = `<line x1="${padX}" y1="${h-padY}" x2="${w-padX}" y2="${h-padY}" stroke="#cbd5e1" stroke-width="1.5"/>`;
+
+      // خط هدف (Target)
+      let targetPts = d.targets.map((v, i) => `${padX + i * stepX},${getY(v)}`).join(' ');
+      html += `<polyline fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5,4" points="${targetPts}"/>`;
+
+      // خط عملکرد واقعی (فقط نقاط غیر null)
+      let prevPt = null;
+      d.actuals.forEach((v, i) => {
+        const x = padX + i * stepX;
+        const ty = getY(d.targets[i]);
+        html += `<rect x="${x-4}" y="${ty-4}" width="8" height="8" fill="#059669" transform="rotate(45 ${x} ${ty})"/>`;
+
+        if (v !== null) {
+          const y = getY(v);
+          if (prevPt) {
+            html += `<line x1="${prevPt.x}" y1="${prevPt.y}" x2="${x}" y2="${y}" stroke="#7f1d3a" stroke-width="3"/>`;
+          }
+          html += `<circle cx="${x}" cy="${y}" r="5.5" fill="#7f1d3a"/>`;
+          html += `<text x="${x}" y="${y-10}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#7f1d3a">${v.toLocaleString('fa-IR')}</text>`;
+          prevPt = { x, y };
+        } else {
+          prevPt = null;
+          html += `<circle cx="${x}" cy="${h-padY-18}" r="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/>`;
+          html += `<text x="${x}" y="${h-padY-28}" text-anchor="middle" font-size="10" fill="#64748b">فاقد اطلاعات</text>`;
+        }
+        html += `<text x="${x}" y="${h-6}" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#334155">${d.years[i]}</text>`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function switchUserRole() {
+      const role = document.getElementById('roleSwitcher').value;
+      if (role === 'EXCELLENCE_MGR') openTab('tab-workspace');
+      else if (role === 'TECH_RESP') openTab('tab-org');
+    }
+
+    function exportApprovalReport() {
+      const approver = document.getElementById('approverName').value || "ثبت‌نشده";
+      const role = document.getElementById('approverRole').value || "کارفرما";
+      const date = document.getElementById('approvalDate').value;
+      const note = document.getElementById('finalDecisionText').value || "طبق وضعیت مندرج در جدول";
+
+      const rowsHtml = ALL_REQUESTS.map(r => `
+        <tr>
+          <td style="border:1px solid #cbd5e1; padding:8px;">بند ${r.id}</td>
+          <td style="border:1px solid #cbd5e1; padding:8px;">${r.title}</td>
+          <td style="border:1px solid #cbd5e1; padding:8px; font-weight:bold;">${approvalState[r.id].status}</td>
+          <td style="border:1px solid #cbd5e1; padding:8px;">${approvalState[r.id].note || '-'}</td>
+        </tr>
+      `).join('');
+
+      const docContent = `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>صورت‌جلسه تأیید تغییرات REMS</title></head><body style="font-family:Tahoma,sans-serif; padding:24px; line-height:1.7;">
+        <h2 style="color:#7f1d3a;">صورت‌جلسه تأیید تغییرات سامانه مدیریت تعالی سازمانی (REMS) — شرکت راه زندگی (رُز سفید)</h2>
+        <p><strong>تأییدکننده:</strong> ${approver} (${role}) | <strong>تاریخ:</strong> ${date}</p>
+        <p><strong>دستورالعمل نهایی:</strong> ${note}</p>
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1; padding:8px;">بند</th><th style="border:1px solid #cbd5e1; padding:8px;">موضوع اصلاح</th><th style="border:1px solid #cbd5e1; padding:8px;">وضعیت تأیید</th><th style="border:1px solid #cbd5e1; padding:8px;">ملاحظات</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </body></html>`;
+
+      const blob = new Blob([docContent], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'REMS_Employer_Approval_Signed.html';
+      a.click();
+    }
+
+    renderApprovalTable();
+    renderKpiChart();
+  </script>
+<script>(()=>{'use strict';const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),F=n=>Number(n).toLocaleString('fa-IR');const nav={ 'tab-dashboard':[['home','داشبورد تخصصی']], 'tab-workspace':[['inbox','مأموریت‌های مشترک'],['projects','کارپوشه پروژه‌ها'],['actions','کارپوشه اقدامات']], 'tab-projects':[['projects','شناسنامه پروژه'],['weekly','گزارش هفتگی و آرشیو گانت']], 'tab-actions':[['actions','اقدامات و تأخیرات']], 'tab-self-eval':[['self','پروفرما و خودارزیابی'],['radar','کاربرگ RADAR']], 'tab-criteria':[['criteria','معیارها و زیرمعیارها'],['evidence','بانک مستندات']], 'tab-kpi':[['kpi','شاخص‌ها و روند عملکرد']], 'tab-org':[['org','ساختار و شرح وظایف']], 'tab-reports':[['reporting','گزارش‌ها'],['assessment','آمادگی ارزیابی']]};let frame=document.createElement('iframe'),host=document.createElement('div'),menu=document.createElement('div'),live=document.createElement('div'),current='tab-dashboard',module='home',mounted=false;frame.title='کارپوشه عملیاتی تعالی';host.className='borna-rems-oper';menu.className='localtabs';live.className='remslive8';host.append(menu,live,frame);let q=new URLSearchParams(window.BORNA_QUERY||''),target=q.get('record')||'';let rec=__bornaHub().BornaAPI('/disk/expert?role=3').json.state?.records?.find(x=>x.id===target);function refresh(){let rs=__bornaHub().BornaAPI('/disk/expert?role=3').json.state?.records||[],cr=rs.filter(r=>r.module==='criteria'),ev=rs.filter(r=>r.module==='evidence'),titles=['فلسفه وجودی، چشم‌انداز و استراتژی','فرهنگ سازمانی و رهبری','مشارکت ذی‌نفعان','خلق ارزش پایدار','هدایت عملکرد و تحول','نتایج برداشت ذی‌نفعان','نتایج عملکرد استراتژیک و عملیاتی'];let checked=ev.filter(r=>r.values.review==='تأییدشده'&&r.values.reviewer&&r.values.reviewDate&&r.values.reviewnote);live.innerHTML='<h3>نبض واقعی REMS</h3><small>'+F(cr.length)+' زیرمعیار ثبت‌شده | '+F(ev.length)+' مستند | '+F(checked.length)+' مستند بررسی و تأییدشده | '+F(rs.filter(r=>r.module==='actions'&&r.status!=='تکمیل‌شده').length)+' اقدام باز</small>'+ (current==='tab-dashboard'||current==='tab-criteria'?titles.map((t,i)=>{let c=cr.filter(r=>String(r.values.criterion||'').startsWith('۱۲۳۴۵۶۷'[i])),keys=new Set(c.map(r=>r.values.clause).filter(Boolean)),e=ev.filter(r=>keys.has(r.values.clause)),a=checked.filter(r=>keys.has(r.values.clause)).length;return `<div class="r8bar"><span>${F(i+1)}. ${E(t)}</span><div><i style="width:${e.length?100*a/e.length:0}%"></i></div><small>${F(a)} / ${F(e.length)} شواهد ثبت‌شده</small></div>`}).join('')+'<small>پیشرفت مستندسازی بر اساس شواهد ثبت‌شده است؛ امتیاز رسمی تعالی محسوب نمی‌شود.</small>':'')}
+for(let [id] of Object.entries(nav)){let p=document.getElementById(id),d=document.createElement('details');d.className='remsreference';let sum=document.createElement('summary');sum.textContent='مشاهده طرح اصلی ارسالی و نمونه‌های این بخش (غیرعملیاتی)';let note=document.createElement('div');note.className='referenceNote';note.textContent='این بخش عین نمونه طراحی ارسالی است. اعداد، پروژه‌ها و مستندات نمونه به داده عملیاتی منتقل نشده‌اند. برای ثبت واقعی از محیط بالا استفاده کنید.';d.append(sum,note);while(p.firstChild)p.firstChild===d?null:d.append(p.firstChild);p.append(d)}
+let oldOpen=openTab;function switchModule(m,id=''){if(mounted&&frame.contentWindow?.bornaModule8){if(!frame.contentWindow.bornaModule8(m,id))return false}else{__bornaHub().BornaMount(frame,'/experts/workspace.html?role=3&embedded=1&module='+encodeURIComponent(m)+'&record='+encodeURIComponent(id));mounted=true}module=m;for(let b of menu.querySelectorAll('button'))b.classList.toggle('current',b.dataset.module===m);refresh();return true}function show(id,m='',recordId=''){if(mounted&&frame.contentWindow?.bornaCanLeave?.()===false)return;oldOpen(id);current=id;if(!nav[id])return;let p=document.getElementById(id);p.prepend(host);menu.replaceChildren();let items=nav[id];for(let [key,label] of items){let b=document.createElement('button');b.textContent=label;b.dataset.module=key;b.onclick=()=>switchModule(key);menu.append(b)}switchModule(m||items[0][0],recordId)}window.openTab=show;window.bornaCanLeave=()=>!mounted||frame.contentWindow?.bornaCanLeave?.()!==false;window.bornaRefresh=()=>{refresh();frame.contentWindow?.bornaRefresh?.()};frame.addEventListener('load',()=>{refresh();});let previous=JSON.stringify(__bornaHub().BornaAPI('/disk/expert?role=3').json);setInterval(()=>{let s=JSON.stringify(__bornaHub().BornaAPI('/disk/expert?role=3').json);if(s!==previous){previous=s;refresh()}},800);
+// Save original 13-item approval sheet in central file, separately from operational records.
+const apKey='rems-preview';let saved=__bornaHub().BornaAPI('/disk/expert?role='+apKey).json;let ar=saved.revision||0;let fields=['approverName','approverRole','approvalDate','finalDecisionText'];if(saved.state?.approval){for(let r of ALL_REQUESTS){let a=saved.state.approval[r.id];if(a&&typeof a.status==='string'){approvalState[r.id]={status:a.status,note:String(a.note||'')}}}for(let k of fields){let el=document.getElementById(k);if(el&&saved.state.fields?.[k]!=null)el.value=saved.state.fields[k]}}function persist(){let fieldsData=Object.fromEntries(fields.map(k=>[k,document.getElementById(k)?.value||'']));let s=__bornaHub().BornaAPI('/disk/expert','POST',{role:apKey,revision:ar,state:{approval:approvalState,fields:fieldsData}});if(s.status===200)ar=s.json.revision;else alert('ذخیره تأییدیه انجام نشد: '+s.json.error)}
+// Escape stored free text on original preview's HTML rendering.
+let origRender=renderApprovalTable;renderApprovalTable=function(){let notes=Object.fromEntries(ALL_REQUESTS.map(r=>[r.id,approvalState[r.id].note]));try{for(let r of ALL_REQUESTS)approvalState[r.id].note=E(notes[r.id]);origRender()}finally{for(let r of ALL_REQUESTS)approvalState[r.id].note=notes[r.id]}};for(let r of ALL_REQUESTS){let cb=document.querySelector(`.req-check[data-id="${r.id}"]`);if(cb)cb.checked=approvalState[r.id].status==='تأیید شده جهت اجرا'}updateCounter();renderApprovalTable();for(let fn of ['syncApproval','approveAllItems','changeDecision']){let old=window[fn];window[fn]=function(...args){old(...args);persist()}}document.addEventListener('change',e=>{if(fields.includes(e.target.id)||e.target.closest('#approvalSummaryBody'))persist()});document.addEventListener('input',e=>{if(fields.includes(e.target.id)||e.target.closest('#approvalSummaryBody')&&e.target.tagName==='INPUT')persist()});
+// Source sample links stay in the collapsed reference. Operational navigation always uses actual record store.
+if(rec){let id=Object.keys(nav).find(k=>nav[k].some(x=>x[0]===rec.module)&&k!=='tab-workspace')||'tab-dashboard';show(id,rec.module,rec.id)}else show('tab-dashboard');
+})();
+</script></body>
+</html>

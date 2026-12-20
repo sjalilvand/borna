@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+borna.db
+storage/
+.venv/
